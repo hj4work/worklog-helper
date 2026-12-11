@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無限創意小幫手</title>
+<meta name="claude:search" content="工作日誌小幫手的積分扭蛋機與我的積分頁面，在 LINE 裡開啟。同仁用工作日誌賺到的積分轉扭蛋、看抽中的獎品，查看每日任務、搜尋公司知識庫，也能查看自己的等級、連續天數、徽章、今天賺的分數和部門參與率排行。畫面是米白底、橘色扭蛋機和金色硬幣的遊戲風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕鬆、有獎勵感的遊戲頁，但數字清楚可信
+   IDEA: 文具店門口的扭蛋機：投幣、轉把手、膠囊掉出來
+   PICTURE: 頁面中央的大扭蛋機，轉的時候會搖晃、掉出膠囊
+   COLOUR/TYPE: 米白 #fff8ec、扭蛋橘 #e8702a、硬幣金 #f2b705、墨色 #2a2118；Noto Sans TC 900 做數字
+   LAYOUT: 手機單欄，上方積分列，中間扭蛋機與按鈕，下方分頁切換「我的積分」 */
+:root{--bg:#fff8ec;--ink:#2a2118;--mute:#6a5a48;--org:#e8702a;--gold:#f2b705;--card:#fff;--line:#f0e3cf;--deep:#1d2b33;--blue:#2f7fd6;--green:#2c6e55;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:440px;margin:0 auto;padding:12px 16px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0 12px}
+.coin{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:99px;background:#fff1c2;color:#6b4a00;font-weight:900;font-size:19px}
+.coin svg{flex:none}
+.streak{font-weight:700;color:var(--org);font-size:14px}
+.tabs{display:flex;gap:4px;background:#f6e7cf;padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 2px #0001}
+.demo{font-size:13px;color:var(--mute);background:#fff;border:1px dashed #e0cba8;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.err{color:#a3271b}
+</style>
+<div class="wrap">
+  <div id="demo" class="demo" hidden>展示模式：目前沒有連上系統，資料是示意。正式版從 LINE 開啟後會顯示你自己的積分。</div>
+  <div class="top"><span class="coin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2b705"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b07f00" stroke-width="1.6"/></svg><span id="bal">—</span> 分</span><span class="streak" id="stk"></span></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-m" aria-selected="true" aria-controls="p-m">我的任務</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
+
+<style>
+.machine{position:relative;width:min(100%,320px);margin:0 auto;aspect-ratio:350/340}
+.machine svg{width:100%;height:100%;display:block;overflow:visible}
+.shake{animation:shake .9s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
+#knob{transform-origin:135px 268px;transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.turn #knob{transform:rotate(360deg)}
+#drop{opacity:0}
+.dropping #drop{animation:drop .7s .8s ease-in forwards}
+@keyframes drop{0%{opacity:1;transform:translateY(-30px)}70%{transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+.btns{display:grid;gap:10px;margin-top:12px}
+.go{min-height:58px;border:0;border-radius:16px;background:var(--org);color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 0 #b4541a}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #b4541a}
+.ten{min-height:50px;border:2px solid var(--ink);border-radius:16px;background:transparent;font-weight:700}
+.go:disabled,.ten:disabled{opacity:.45;cursor:not-allowed}
+.odds{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h3{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.win{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:5px 0;border-bottom:1px solid var(--line)}
+.win:last-child{border:0}
+</style>
+  <section id="p-g" role="tabpanel" aria-labelledby="t-g" hidden>
+    <div class="machine" id="mc">
+      <svg viewBox="0 0 350 340" role="img" aria-label="扭蛋機">
+        <ellipse cx="175" cy="328" rx="120" ry="10" fill="#000" opacity=".12"/>
+        <rect x="70" y="212" width="210" height="106" rx="18" fill="#e8702a"/>
+        <rect x="70" y="212" width="210" height="20" rx="10" fill="#c85a1a"/>
+        <circle cx="175" cy="150" r="112" fill="#fff" stroke="#1d2b33" stroke-width="6"/>
+        <g id="caps"></g>
+        <path d="M95 80a112 112 0 0 1 60-38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+        <g id="knob"><circle cx="135" cy="268" r="25" fill="#f2b705" stroke="#1d2b33" stroke-width="5"/><rect x="121" y="263" width="28" height="10" rx="5" fill="#1d2b33"/></g>
+        <rect x="200" y="250" width="56" height="42" rx="10" fill="#1d2b33"/>
+        <g id="drop"><circle cx="228" cy="276" r="13" fill="#2f7fd6"/><path d="M215 276a13 13 0 0 0 26 0z" fill="#fff" opacity=".6"/></g>
+      </svg>
+    </div>
+    <div class="btns"><button class="go" id="one" type="button">轉一次・50 分</button><button class="ten" id="ten" type="button">10 連抽・450 分（保底稀有）</button></div>
+    <p class="odds" id="odds"></p>
+    <p class="odds" id="pity"></p>
+    <div class="card"><h3>最近得獎</h3><div id="wins"></div></div>
+  </section>
+
+<style>
+.lv{background:var(--deep);color:#fff;border-radius:18px;padding:16px}
+.lv b{font-size:22px}
+.lv .sub{font-size:13px;color:#c4d0d6}
+.bar{height:12px;border-radius:6px;background:#3a4b54;margin:8px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:6px}
+.stats b{font-size:21px;display:block}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px}
+.badges div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.badges .off{opacity:.33}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row b{color:var(--green);white-space:nowrap}
+.dept{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.dept span{width:84px;flex:none}
+.dept .t{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.dept .t i{display:block;height:100%;background:var(--green)}
+.dept b{width:42px;text-align:right}
+.empty{color:var(--mute);font-size:14px}
+.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #d9c6a6;display:grid;place-items:center}
+.task.done .ck{background:var(--green);border-color:var(--green)}
+.task .tx{flex:1}
+.task .tx small{display:block;color:var(--mute);font-size:12px}
+.task.done .nm{color:var(--mute);text-decoration:line-through}
+.task .rw{font-weight:900;color:var(--org);font-size:14px;white-space:nowrap}
+.mini{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--org)}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+  <section id="p-m" role="tabpanel" aria-labelledby="t-m">
+    <div class="lv"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b id="lvName">—</b><span class="sub" id="lvNext"></span></div>
+      <div class="bar"><i id="lvBar" style="width:0"></i></div>
+      <div class="stats"><div><b id="sMonth">—</b><span class="sub">本月積分</span></div><div><b id="sStreak">—</b><span class="sub">連續確認</span></div><div><b id="sHits">—</b><span class="sub">知識被查到</span></div></div></div>
+    <div class="card"><h3>今日任務</h3><div id="tasks"></div><p class="cap" id="cap"></p></div>
+    <div class="card"><div class="badges" id="badges"></div></div>
+    <div class="card"><h3>今天</h3><div id="today"></div></div>
+    <div class="card"><h3>本月部門參與率</h3><div id="depts"></div></div>
+  </section>
+
+<style>
+.search{display:flex;gap:8px}
+.search input{flex:1;min-height:48px;border:2px solid #e3d1b3;border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.search button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--deep);color:#fff;font-weight:700}
+.kb{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px}
+.kb h4{margin:0 0 4px;font-size:17px;line-height:1.35}
+.kb .meta{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kb .chip{background:#f6e7cf;border-radius:99px;padding:1px 9px}
+.kb .body{white-space:pre-wrap;font-size:14px;margin:8px 0;color:#3d3226}
+.kb .act{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.kb .help{min-height:40px;padding:0 14px;border:2px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font-weight:700}
+.kb .help:disabled{opacity:.5}
+.kbhint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+</style>
+  <section id="p-k" role="tabpanel" aria-labelledby="t-k" hidden>
+    <form class="search" id="kbf" role="search"><input id="kbq" type="search" placeholder="例如：請款、發票、合約" aria-label="搜尋知識庫" maxlength="60"><button type="submit">搜尋</button></form>
+    <p class="kbhint" id="kbhint">同事整理的做法都在這裡。覺得有用就按「有幫助」，作者會拿到積分。</p>
+    <div id="kblist"></div>
+  </section>
+
+<style>
+.modal{position:fixed;inset:0;background:#1d2b33cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal[hidden]{display:none}
+.res{background:var(--deep);color:#fff;border-radius:22px;width:min(100%,380px);max-height:90vh;overflow:auto;padding:24px;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.tier{display:inline-block;padding:4px 16px;border-radius:99px;font-size:14px;font-weight:700}
+.res h2{margin:10px 0 6px;font-size:28px;line-height:1.25}
+.res p{color:#c4d0d6;font-size:14px;margin:4px 0}
+.grid10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;text-align:left}
+.grid10 div{background:#2b3c45;border-radius:10px;padding:8px 10px;font-size:14px;border-left:4px solid}
+.close{margin-top:14px;min-height:48px;width:100%;border:0;border-radius:14px;background:var(--gold);color:#2a2118;font-weight:900;font-size:17px}
+</style>
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="resTitle"><div class="res" id="res"></div></div>
+  <p class="odds err" id="msg" role="status"></p>
+</div>
+
+<script>
+{
+/* ===== 部署時填這兩個值；留空就是展示模式 ===== */
+const CONFIG = { LIFF_ID: '2013137754-xVFNxyUn', API_URL: 'https://script.google.com/macros/s/AKfycbz9MsCzIxf3_2C59nhbcmMPxvlovKb3LWDR6IGshWVu3mPiF6j66OFP_HyJ2e9gcdlC/exec' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TIER = { '普通': '#7c8a91', '稀有': '#2f7fd6', '超稀有': '#e8702a' };
+let data = null, token = null, busy = false;
+const live = !!(CONFIG.LIFF_ID && CONFIG.API_URL);
+
+// 扭蛋機裡的膠囊
+const capColors = ['#e8702a', '#2f7fd6', '#f2b705', '#2c6e55', '#e86aa0'];
+const capPos = [[150,118],[196,100],[122,150],[176,150],[224,140],[150,182],[204,184],[110,190],[240,182],[176,212],[128,214],[222,216]];
+$('#caps').innerHTML = capPos.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="20" fill="${capColors[i % 5]}"/><path d="M${x - 20} ${y}a20 20 0 0 0 40 0z" fill="#fff" opacity=".55"/>`).join('');
+
+// ---------- 展示模式的資料與抽獎 ----------
+const DEMO_POOL = [
+  { name: '專屬稱號「日誌新星」', tier: '普通', p: 40, auto: true }, { name: '小點心一份', tier: '普通', p: 30 },
+  { name: '飲料券一張', tier: '稀有', p: 25 }, { name: '提早下班 30 分鐘', tier: '超稀有', p: 3 }, { name: '主管請吃午餐', tier: '超稀有', p: 2 }];
+const demo = {
+  name: '小莊', balance: 1280, total: 1280, streak: 4, monthEarned: 420, kbHits: 18,
+  level: { lv: 3, name: '知識達人', toNext: 720, progress: 64, nextLv: 4 },
+  badges: [{ name: '連勝 5 天', on: false }, { name: '第一條知識', on: true }, { name: '被查 10 次', on: true }, { name: '部門之星', on: false }],
+  today: [{ item: '確認今日日誌', points: 10 }, { item: '〈廠商請款流程〉被查到', points: 5 }, { item: '〈廠商請款流程〉被查到', points: 5 }, { item: '〈廠商請款流程〉有幫助', points: 3 }, { item: '回報進度', points: 6 }],
+  depts: [{ dept: '財務部', rate: 100 }, { dept: '社群組', rate: 92 }, { dept: '活動組', rate: 85 }, { dept: '網紅組', rate: 71 }],
+  wins: [{ who: '佳穎', prize: '飲料券一張', tier: '稀有' }, { who: '志明', prize: '提早下班 30 分鐘', tier: '超稀有' }],
+  tasks: { earnedToday: 29, dailyCap: 60, list: [
+    { name: '今天回報一則工作進度', kind: '每日', done: true, now: 1, goal: 1, reward: '+2 分起' },
+    { name: '確認今天的日誌', kind: '每日', done: false, now: 0, goal: 1, reward: '+10 分' },
+    { name: '連續確認 5 個工作日', kind: '連勝', done: false, now: 4, goal: 5, reward: '+30 分' },
+    { name: '本週貢獻 1 條新知識', kind: '每週', done: true, now: 1, goal: 1, reward: '+20 分' }] },
+  gacha: { cost: 50, tenCost: 450, pity: 10, pityLeft: 6 }, odds: [{ tier: '普通', pct: 70 }, { tier: '稀有', pct: 25 }, { tier: '超稀有', pct: 5 }]
+};
+const DEMO_KB = [
+  { id: 'd1', title: '廠商請款要附發票影本', category: '流程SOP', tags: ['請款', '廠商', '發票'], body: '・處理廠商請款時，要附上發票影本', author: '小莊', helpful: 2, created: '2026-12-12' },
+  { id: 'd2', title: '網紅合約用印流程', category: '流程SOP', tags: ['合約', '網紅'], body: '1. AM 確認報價\n2. 送法務看過\n3. 總經理用印後掃描存檔', author: '佳穎', helpful: 5, created: '2026-12-10' },
+  { id: 'd3', title: 'Canva 匯出影片變模糊的解法', category: '工具技巧', tags: ['Canva', '影片'], body: '匯出時選 MP4、解析度 1080p，品質拉到最高。', author: '志明', helpful: 1, created: '2026-12-09' }];
+function demoKB(q) { q = (q || '').trim(); return q ? DEMO_KB.filter(k => (k.title + k.tags.join('') + k.body).includes(q)) : DEMO_KB; }
+function demoPick(pool) { let x = Math.random() * pool.reduce((s, p) => s + p.p, 0); for (const p of pool) { if (x < p.p) return p; x -= p.p; } return pool[0]; }
+function demoSpin(count) {
+  const cost = count === 10 ? demo.gacha.tenCost : demo.gacha.cost;
+  if (demo.balance < cost) return { ok: false, error: '積分不足，還差 ' + (cost - demo.balance) + ' 分', balance: demo.balance };
+  let pityUsed = demo.gacha.pity - demo.gacha.pityLeft; const res = [];
+  for (let i = 0; i < count; i++) {
+    let p = demoPick(DEMO_POOL);
+    if (p.tier === '普通' && pityUsed + 1 >= demo.gacha.pity) p = demoPick(DEMO_POOL.filter(x => x.tier !== '普通'));
+    pityUsed = p.tier === '普通' ? pityUsed + 1 : 0; res.push(p);
+  }
+  if (count === 10 && res.every(r => r.tier === '普通')) { res[9] = demoPick(DEMO_POOL.filter(x => x.tier !== '普通')); pityUsed = 0; }
+  demo.balance -= cost; demo.gacha.pityLeft = demo.gacha.pity - pityUsed;
+  res.filter(r => r.tier !== '普通').forEach(r => demo.wins.unshift({ who: demo.name, prize: r.name, tier: r.tier }));
+  demo.wins = demo.wins.slice(0, 5);
+  return { ok: true, balance: demo.balance, results: res.map(r => ({ name: r.name, tier: r.tier, auto: !!r.auto })) };
+}
+
+// ---------- 正式模式：LIFF 登入後呼叫 Apps Script ----------
+async function api(body) {
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accessToken: token }, body)) });
+  return r.json();
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+
+async function init() {
+  if (!live) { $('#demo').hidden = false; data = demo; render(); return; }
+  try {
+    await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
+    await liff.init({ liffId: CONFIG.LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    token = liff.getAccessToken();
+    await refresh();
+  } catch (e) { $('#msg').textContent = '連線失敗：' + (e.message || e); }
+}
+async function refresh() {
+  const r = await api({ action: 'me' });
+  if (!r.ok) { $('#msg').textContent = r.error || '讀取失敗'; return; }
+  data = r; render();
+}
+
+// ---------- 畫面 ----------
+function render() {
+  const d = data; if (!d) return;
+  $('#bal').textContent = Number(d.balance).toLocaleString();
+  $('#stk').textContent = d.streak ? '連續確認 ' + d.streak + ' 天' : '';
+  $('#one').textContent = '轉一次・' + d.gacha.cost + ' 分';
+  $('#ten').textContent = '10 連抽・' + d.gacha.tenCost + ' 分（保底稀有）';
+  $('#one').disabled = busy || d.balance < d.gacha.cost;
+  $('#ten').disabled = busy || d.balance < d.gacha.tenCost;
+  $('#odds').textContent = d.odds.map(o => o.tier + ' ' + o.pct + '%').join('・') + '　機率由後台設定';
+  $('#pity').textContent = '再抽 ' + d.gacha.pityLeft + ' 次內必中稀有以上';
+  $('#wins').innerHTML = d.wins.length ? d.wins.map(w => `<div class="win"><span>${esc(w.who)}</span><span>抽中 <b style="color:${TIER[w.tier] || '#2a2118'}">${esc(w.prize)}</b></span></div>`).join('') : '<p class="empty">還沒有人抽中稀有獎品，你會是第一個嗎？</p>';
+  const L = d.level;
+  $('#lvName').textContent = 'Lv.' + L.lv + ' ' + L.name;
+  $('#lvNext').textContent = L.nextLv ? '距 Lv.' + L.nextLv + ' 還差 ' + L.toNext + ' 分' : '已達最高等級';
+  $('#lvBar').style.width = Math.max(2, L.progress) + '%';
+  $('#sMonth').textContent = '+' + d.monthEarned;
+  $('#sStreak').textContent = d.streak + ' 天';
+  $('#sHits').textContent = d.kbHits + ' 次';
+  const bc = ['#e8702a', '#2c6e55', '#2f7fd6', '#f2b705'];
+  $('#badges').innerHTML = d.badges.map((b, i) => `<div class="${b.on ? '' : 'off'}"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 5 8-1 2 8 6 5-4 7 1 8-8 2-5 6-6-4-6 4-5-6-8-2 1-8-4-7 6-5 2-8 8 1z" fill="${bc[i % 4]}"/><circle cx="24" cy="24" r="10" fill="#fff" opacity=".85"/></svg><span>${esc(b.name)}${b.on ? '' : '<br>（未解鎖）'}</span></div>`).join('');
+  const T = d.tasks || { list: [] };
+  $('#tasks').innerHTML = T.list.map(t => `<div class="task${t.done ? ' done' : ''}"><span class="ck" aria-hidden="true">${t.done ? '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 12l5 5 11-11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span><div class="tx"><span class="nm">${esc(t.name)}</span><small>${esc(t.kind)}・${t.now}/${t.goal}${t.done ? '・已完成' : ''}</small>${t.goal > 1 ? `<div class="mini"><i style="width:${Math.round(t.now / t.goal * 100)}%"></i></div>` : ''}</div><span class="rw">${esc(t.reward)}</span></div>`).join('');
+  $('#cap').textContent = T.dailyCap ? '今天已拿 ' + T.earnedToday + ' / ' + T.dailyCap + ' 分（每日上限）' : '';
+  $('#today').innerHTML = d.today.length ? d.today.map(t => `<div class="row"><span>${esc(t.item)}</span><b>${t.points > 0 ? '+' : ''}${t.points}</b></div>`).join('') : '<p class="empty">今天還沒有積分，回報一下進度吧！</p>';
+  $('#depts').innerHTML = d.depts.length ? d.depts.map(x => `<div class="dept"><span>${esc(x.dept)}</span><div class="t"><i style="width:${Number(x.rate)}%"></i></div><b>${Number(x.rate)}%</b></div>`).join('') : '<p class="empty">管理者在 Notion 填好部門後就會出現</p>';
+}
+
+async function doSpin(count) {
+  if (busy || !data) return;
+  busy = true; render(); $('#msg').textContent = '';
+  const mc = $('#mc');
+  mc.classList.remove('shake', 'turn', 'dropping'); void mc.offsetWidth;
+  mc.classList.add('shake', 'turn', 'dropping');
+  let r;
+  try { r = live ? await api({ action: 'spin', count }) : demoSpin(count); }
+  catch (e) { r = { ok: false, error: '連線失敗，請稍後再試' }; }
+  setTimeout(async () => {
+    busy = false;
+    if (!r.ok) { $('#msg').textContent = r.error; render(); mc.classList.remove('turn', 'dropping'); return; }
+    data.balance = r.balance;
+    showResult(r.results);
+    if (live) await refresh(); else render();
+  }, 1600);
+}
+
+function showResult(results) {
+  const best = results.reduce((a, b) => (['普通', '稀有', '超稀有'].indexOf(b.tier) > ['普通', '稀有', '超稀有'].indexOf(a.tier) ? b : a));
+  const note = results.some(r => !r.auto) ? '已送到後台，管理者會通知你領取' : '已自動發放';
+  $('#res').innerHTML = results.length === 1
+    ? `<span class="tier" style="background:${TIER[best.tier]}">${esc(best.tier)}</span><p>恭喜抽中</p><h2 id="resTitle">${esc(best.name)}</h2><p>${note}</p><button class="close" type="button">太棒了</button>`
+    : `<span class="tier" style="background:${TIER[best.tier]}">最高：${esc(best.tier)}</span><h2 id="resTitle">10 連抽結果</h2><div class="grid10">${results.map(r => `<div style="border-color:${TIER[r.tier]}">${esc(r.name)}</div>`).join('')}</div><p>${note}</p><button class="close" type="button">收下</button>`;
+  $('#modal').hidden = false;
+  $('#res .close').focus();
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.classList.contains('close')) { $('#modal').hidden = true; $('#mc').classList.remove('turn', 'dropping'); $('#one').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) { $('#modal').hidden = true; } });
+$('#one').addEventListener('click', () => doSpin(1));
+$('#ten').addEventListener('click', () => doSpin(10));
+// ---------- 知識庫 ----------
+let kbLoaded = false;
+function renderKB(items, q) {
+  $('#kbhint').textContent = q ? (items.length ? '找到 ' + items.length + ' 條和「' + q + '」有關的知識' : '找不到「' + q + '」，換個關鍵字試試') : '最新收錄的知識。覺得有用就按「有幫助」，作者會拿到積分。';
+  $('#kblist').innerHTML = items.map(k => `<article class="kb"><h4>${esc(k.title)}</h4><div class="meta">${k.category ? `<span class="chip">${esc(k.category)}</span>` : ''}${(k.tags || []).map(t => `<span>#${esc(t)}</span>`).join('')}</div><div class="body">${esc(k.body)}${k.more ? '…' : ''}</div><div class="act"><span>${k.author ? esc(k.author) + ' 整理' : ''}${k.created ? '・' + esc(k.created.slice(5).replace('-', '/')) : ''}・${Number(k.helpful) || 0} 人覺得有幫助</span><button class="help" type="button" data-id="${esc(k.id)}">有幫助</button></div></article>`).join('');
+}
+async function loadKB(q) {
+  $('#kbhint').textContent = '搜尋中…';
+  try {
+    const items = live ? (await api({ action: 'kb', q })).items || [] : demoKB(q);
+    renderKB(items, q); kbLoaded = true;
+  } catch (e) { $('#kbhint').textContent = '讀取失敗，請稍後再試'; }
+}
+$('#kbf').addEventListener('submit', e => { e.preventDefault(); loadKB($('#kbq').value); });
+$('#kblist').addEventListener('click', async e => {
+  const b = e.target.closest('.help'); if (!b) return;
+  b.disabled = true;
+  if (!live) { b.textContent = '已送出 ✓'; return; }
+  try { const r = await api({ action: 'helpful', id: b.dataset.id }); b.textContent = r.ok ? '已送出 ✓' : '失敗'; if (!r.ok) $('#msg').textContent = r.error; }
+  catch (err) { b.textContent = '失敗'; b.disabled = false; }
+});
+
+function tab(which) {
+  ['m', 'g', 'k'].forEach(x => { $('#t-' + x).setAttribute('aria-selected', x === which); $('#p-' + x).hidden = x !== which; });
+  if (which === 'k' && !kbLoaded) loadKB('');
+}
+['m', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
+if (location.hash === '#gacha') tab('g');
+if (location.hash === '#kb') tab('k');
+init();
+}
+</script>
+</body>
+</html>
