@@ -217,7 +217,18 @@ function demoSpin(count) {
 // ---------- 正式模式：LIFF 登入後呼叫 Apps Script ----------
 async function api(body) {
   const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accessToken: token }, body)) });
-  return r.json();
+  const j = await r.json();
+  if (!j.ok && /登入已失效|缺少登入/.test(j.error || '')) relogin();
+  return j;
+}
+// LINE 的登入憑證過期（例如頁面開著超過半天、或瀏覽器留著舊的登入）時，自動重新登入一次
+function relogin() {
+  let tried = false;
+  try { tried = sessionStorage.getItem('wl_relogin') === '1'; sessionStorage.setItem('wl_relogin', '1'); } catch (e) {}
+  if (tried) { $('#msg').textContent = '登入已失效：請關閉這個頁面，再從 LINE 選單重新開啟'; return; }
+  $('#msg').textContent = '登入已過期，正在重新登入…';
+  try { liff.logout(); } catch (e) {}
+  liff.login({ redirectUri: location.href.split('#')[0] + location.hash });
 }
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 
@@ -233,7 +244,8 @@ async function init() {
 }
 async function refresh() {
   const r = await api({ action: 'me' });
-  if (!r.ok) { $('#msg').textContent = r.error || '讀取失敗'; return; }
+  if (!r.ok) { if (!/登入已失效|缺少登入/.test(r.error || '')) $('#msg').textContent = r.error || '讀取失敗'; return; }
+  try { sessionStorage.removeItem('wl_relogin'); } catch (e) {}
   data = r; render();
 }
 
@@ -305,7 +317,12 @@ function renderKB(items, q) {
 async function loadKB(q) {
   $('#kbhint').textContent = '搜尋中…';
   try {
-    const items = live ? (await api({ action: 'kb', q })).items || [] : demoKB(q);
+    let items;
+    if (live) {
+      const r = await api({ action: 'kb', q });
+      if (!r.ok) { $('#kblist').innerHTML = ''; $('#kbhint').textContent = /登入/.test(r.error || '') ? '登入已過期，正在重新登入…' : '讀取失敗：' + (r.error || '請稍後再試'); return; }
+      items = r.items || [];
+    } else items = demoKB(q);
     renderKB(items, q); kbLoaded = true;
   } catch (e) { $('#kbhint').textContent = '讀取失敗，請稍後再試'; }
 }
