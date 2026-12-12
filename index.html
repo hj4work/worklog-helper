@@ -185,6 +185,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kb .chip{background:#262a3e;border-radius:99px;padding:1px 9px;color:var(--lav)}
 .kb .lock{background:#3a3010;color:var(--gold);border-radius:99px;padding:1px 9px;font-weight:700}
 .kb .body{white-space:pre-wrap;font-size:14px;margin:8px 0;color:#d6d9ea}
+.kb summary{list-style:none;cursor:pointer}
+.kb summary::-webkit-details-marker{display:none}
+.kb .pt{margin-top:8px;background:#22264a;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.55}
+.kb .pt small{display:block;font-size:11px;color:var(--lav);font-weight:700;letter-spacing:.04em}
+.kb .more{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-top:8px}
+.kb .more i{font-style:normal;transition:transform .2s}
+.kb[open] .more i{transform:rotate(180deg)}
+.kb[open] .more b{display:none}
+.kb .sec{margin-top:12px}
+.kb .sec h5{margin:0 0 4px;font-size:12px;color:var(--mute);letter-spacing:.04em}
+.kb .sec.warn h5{color:var(--gold)}
+.kb ol,.kb ul{margin:0;padding-left:1.3em;font-size:14px;color:#d6d9ea}
+.kb li{margin:3px 0}
+.kb .src{font-size:12px;color:var(--mute);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.kb .act{margin-top:10px}
+mark{background:#5b4fd6;color:#fff;border-radius:3px;padding:0 1px}
+.back{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--lav);font-size:13px;font-weight:700;margin-top:10px}
 .kb .act{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .kb .help{min-height:40px;padding:0 14px;border:1px solid var(--mint);border-radius:10px;background:transparent;color:var(--mint);font-weight:700}
 .kb .help:disabled{opacity:.5}
@@ -289,10 +306,11 @@ const demo = {
   gacha: { cost: 50, tenCost: 450, pity: 10, pityLeft: 6 }, odds: [{ tier: '普通', pct: 70 }, { tier: '稀有', pct: 25 }, { tier: '超稀有', pct: 5 }]
 };
 const DEMO_KB = [
-  { id: 'd1', title: '廠商請款要附發票影本', dept: '財務部', category: '流程SOP', tags: ['請款', '廠商', '發票'], body: '・處理廠商請款時，要附上發票影本', author: '小莊', helpful: 2, created: '2026-12-12' },
-  { id: 'd2', title: '網紅合約用印流程', dept: '客戶經理 AM', lock: '客戶經理 AM、主管', category: '流程SOP', tags: ['合約', '網紅'], body: '1. AM 確認報價\n2. 送法務看過\n3. 總經理用印後掃描存檔', author: '佳穎', helpful: 5, created: '2026-12-10' },
-  { id: 'd3', title: 'Canva 匯出影片變模糊的解法', dept: '社群組', category: '工具技巧', tags: ['Canva', '影片'], body: '匯出時選 MP4、解析度 1080p，品質拉到最高。', author: '志明', helpful: 1, created: '2026-12-09' }];
-function demoKB(q) { q = (q || '').trim(); return q ? DEMO_KB.filter(k => (k.title + k.tags.join('') + k.body).includes(q)) : DEMO_KB; }
+  { id: 'd1', title: '勞報單計算與拆單規則', dept: '財務部', category: '規範與政策', tags: ['勞報單', '扣繳'], point: '最多拆兩張；單筆超過 2 萬會被扣繳、扣二代健保。', steps: ['支領金額＝合約協議金額', '實拿＝合約金額 − 應繳稅額', '所得人姓名必須和收款人一致'], notes: ['給付 ≥ 29,500 代扣二代健保 2.11%'], source: '請款確認群 12/8', author: '小莊', helpful: 2, updated: '2026-12-08' },
+  { id: 'd2', title: '玉山網銀付款送審注意事項', dept: '財務部', lock: '財務部', category: '流程SOP', tags: ['付款'], point: '付款日要和放行日同一天，送審附【財務】應付款年表。', steps: ['付款日設成老闆放行的那一天', '網銀電腦匯款一定要填戶名', '送審時附應付款年表'], notes: ['他行交易要老闆放行'], source: '行政群 9/24', author: '小莊', helpful: 5, updated: '2026-11-17' },
+  { id: 'd3', title: '會議室預約與使用規則', dept: '總務部', category: '規範與政策', tags: ['會議室'], point: '用行事曆預約會議室，用完關燈關電、指示牌推回「未使用」。', steps: ['用行事曆預約會議室資源', '用完關燈、關電扇和電視', '指示牌推回「未使用」'], notes: [], source: '台南群 12/8', author: '阿光', helpful: 1, updated: '2026-12-08' }];
+function demoKB(q) { q = (q || '').trim(); return q ? DEMO_KB.filter(k => (k.title + k.point + k.steps.join('') + k.tags.join('')).includes(q)) : DEMO_KB; }
+
 function demoPick(pool) { let x = Math.random() * pool.reduce((s, p) => s + p.p, 0); for (const p of pool) { if (x < p.p) return p; x -= p.p; } return pool[0]; }
 function demoSpin(count) {
   const cost = count === 10 ? demo.gacha.tenCost : demo.gacha.cost;
@@ -330,13 +348,15 @@ function relogin() {
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 
 async function init() {
-  if (!live) { $('#demo').hidden = false; data = demo; render(); return; }
+  if (!live) { $('#demo').hidden = false; data = demo; render(); const k = new URLSearchParams(location.search).get('kb'); if (k) openKB(k); return; }
   try {
     await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
     await liff.init({ liffId: CONFIG.LIFF_ID });
     if (!liff.isLoggedIn()) { liff.login(); return; }
     token = liff.getAccessToken();
     try { idToken = liff.getIDToken(); } catch (e) {}
+    const kbId = new URLSearchParams(location.search).get('kb'); // LINE 卡片的「看完整內容」會帶這個
+    if (kbId) openKB(kbId);
     await refresh();
   } catch (e) { $('#msg').textContent = '連線失敗：' + (e.message || e); }
 }
@@ -419,14 +439,52 @@ $('#one').addEventListener('click', () => doSpin(1));
 $('#ten').addEventListener('click', () => doSpin(10));
 // ---------- 知識庫 ----------
 let kbLoaded = false, kbItems = [], kbQ = '', kbDept = '全部';
-function renderKB(items, q) {
+// 搜尋字標亮：問題裡的兩字詞在卡片上出現的地方
+const HL_STOP = ['怎麼', '什麼', '可以', '要怎', '如何', '請問', '哪裡', '多少', '的嗎', '有沒', '沒有', '公司'];
+function hl(text, q) {
+  text = String(text || ''); q = String(q || '').replace(/\s+/g, '');
+  if (q.length < 2) return esc(text);
+  const grams = new Set(); for (let i = 0; i < q.length - 1; i++) { const g = q.slice(i, i + 2); if (HL_STOP.indexOf(g) < 0) grams.add(g); }
+  const on = new Array(text.length).fill(false);
+  for (let i = 0; i < text.length - 1; i++) if (grams.has(text.slice(i, i + 2))) on[i] = on[i + 1] = true;
+  let out = '', run = '';
+  for (let i = 0; i <= text.length; i++) {
+    if (i < text.length && on[i]) { run += text[i]; continue; }
+    if (run) { out += '<mark>' + esc(run) + '</mark>'; run = ''; }
+    if (i < text.length) out += esc(text[i]);
+  }
+  return out;
+}
+function kbCard(k, q, open) {
+  const steps = k.steps || [], notes = k.notes || [];
+  const meta = `${k.lock ? `<span class="lock">🔒 ${esc(k.lock)}</span>` : ''}${k.dept ? `<span class="chip">${esc(k.dept)}</span>` : ''}${k.category ? `<span class="chip">${esc(k.category)}</span>` : ''}`;
+  const by = [k.author ? esc(k.author) + ' 整理' : '', k.updated ? '更新 ' + esc(String(k.updated).slice(5).replace('-', '/')) : (k.created ? esc(String(k.created).slice(5).replace('-', '/')) : '')].filter(Boolean).join('・');
+  return `<details class="kb${k.lock ? ' locked' : ''}"${open ? ' open' : ''}>
+<summary><div class="meta">${meta}</div><h4>${hl(k.title, q)}</h4>
+<div class="pt"><small>一句話重點</small>${hl(k.point || '', q)}</div>
+<div class="more"><span>${steps.length ? steps.length + ' 個步驟' : ''}${notes.length ? '・' + notes.length + ' 個注意事項' : ''}</span><span><b>展開</b> <i>▾</i></span></div></summary>
+${steps.length ? `<div class="sec"><h5>怎麼做</h5><ol>${steps.map(x => `<li>${hl(x, q)}</li>`).join('')}</ol></div>` : ''}
+${notes.length ? `<div class="sec warn"><h5>⚠ 注意</h5><ul>${notes.map(x => `<li>${hl(x, q)}</li>`).join('')}</ul></div>` : ''}
+<div class="src">${k.source ? '來源：' + esc(k.source) + '<br>' : ''}${by}</div>
+<div class="act"><span>${(k.tags || []).map(t => '#' + esc(t)).join(' ')}・${Number(k.helpful) || 0} 人覺得有幫助</span><button class="help" type="button" data-id="${esc(k.id)}">有幫助</button></div>
+</details>`;
+}
+function renderKB(items, q, single) {
   kbItems = items; kbQ = q;
   const depts = ['全部'].concat([...new Set(items.map(k => k.dept).filter(d => d && d !== '未填'))]);
   if (depts.indexOf(kbDept) < 0) kbDept = '全部';
-  $('#kbfil').innerHTML = depts.length > 2 ? depts.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === kbDept}">${esc(d)}</button>`).join('') : '';
+  $('#kbfil').innerHTML = !single && depts.length > 2 ? depts.map(d => `<button type="button" data-d="${esc(d)}" aria-pressed="${d === kbDept}">${esc(d)}</button>`).join('') : '';
   const shown = kbDept === '全部' ? items : items.filter(k => k.dept === kbDept);
-  $('#kbhint').textContent = q ? (items.length ? '找到 ' + items.length + ' 條和「' + q + '」有關的知識' : '找不到「' + q + '」，換個關鍵字試試') : '最新收錄的知識。🔒 是只開放給特定部門或身分組的卡。';
-  $('#kblist').innerHTML = shown.map(k => `<article class="kb${k.lock ? ' locked' : ''}"><h4>${esc(k.title)}</h4><div class="meta">${k.lock ? `<span class="lock">🔒 ${esc(k.lock)}</span>` : ''}${k.dept ? `<span class="chip">${esc(k.dept)}</span>` : ''}${k.category ? `<span class="chip">${esc(k.category)}</span>` : ''}${(k.tags || []).map(t => `<span>#${esc(t)}</span>`).join('')}</div><div class="body">${esc(k.body)}${k.more ? '…' : ''}</div><div class="act"><span>${k.author ? esc(k.author) + ' 整理' : ''}${k.created ? '・' + esc(k.created.slice(5).replace('-', '/')) : ''}・${Number(k.helpful) || 0} 人覺得有幫助</span><button class="help" type="button" data-id="${esc(k.id)}">有幫助</button></div></article>`).join('');
+  $('#kbhint').textContent = single ? '從 LINE 開啟的知識卡' : q ? (items.length ? '找到 ' + items.length + ' 條和「' + q + '」有關的知識，點卡片看完整步驟' : '找不到「' + q + '」，換個關鍵字試試') : '最新收錄的知識，點卡片看完整步驟。🔒 是只開放給特定部門或身分組的卡。';
+  $('#kblist').innerHTML = shown.map(k => kbCard(k, q, single || shown.length === 1)).join('') + (single ? '<button class="back" type="button" id="kbAll">看全部知識 →</button>' : '');
+}
+async function openKB(id) {
+  tab('k', true); $('#kbhint').textContent = '讀取中…';
+  try {
+    const r = live ? await api({ action: 'kbone', id }) : { ok: true, items: DEMO_KB.filter(k => k.id === id) };
+    if (!r.ok || !r.items.length) { $('#kbhint').textContent = r.error || '找不到這條知識'; return; }
+    renderKB(r.items, '', true); kbLoaded = true;
+  } catch (e) { $('#kbhint').textContent = '讀取失敗，請稍後再試'; }
 }
 async function loadKB(q) {
   $('#kbhint').textContent = '搜尋中…';
@@ -443,6 +501,7 @@ async function loadKB(q) {
 $('#kbfil').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kbDept = b.dataset.d; renderKB(kbItems, kbQ); });
 $('#kbf').addEventListener('submit', e => { e.preventDefault(); loadKB($('#kbq').value); });
 $('#kblist').addEventListener('click', async e => {
+  if (e.target.id === 'kbAll') { loadKB(''); return; }
   const b = e.target.closest('.help'); if (!b) return;
   b.disabled = true;
   if (!live) { b.textContent = '已送出 ✓'; return; }
@@ -450,9 +509,9 @@ $('#kblist').addEventListener('click', async e => {
   catch (err) { b.textContent = '失敗'; b.disabled = false; }
 });
 
-function tab(which) {
+function tab(which, noLoad) {
   ['m', 'g', 'k'].forEach(x => { $('#t-' + x).setAttribute('aria-selected', x === which); $('#p-' + x).hidden = x !== which; });
-  if (which === 'k' && !kbLoaded) loadKB('');
+  if (which === 'k' && !kbLoaded && !noLoad) loadKB('');
 }
 ['m', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
 if (location.hash === '#gacha') tab('g');
