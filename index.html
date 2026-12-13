@@ -348,7 +348,7 @@ function relogin() {
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 
 async function init() {
-  if (!live) { $('#demo').hidden = false; data = demo; render(); const k = new URLSearchParams(location.search).get('kb'); if (k) openKB(k); return; }
+  if (!live) { $('#demo').hidden = false; data = demo; render(); const k = new URLSearchParams(location.search).get('kb'); if (k) openKB(k); else openTabFromUrl(); return; }
   try {
     await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
     await liff.init({ liffId: CONFIG.LIFF_ID });
@@ -356,7 +356,7 @@ async function init() {
     token = liff.getAccessToken();
     try { idToken = liff.getIDToken(); } catch (e) {}
     const kbId = new URLSearchParams(location.search).get('kb'); // LINE 卡片的「看完整內容」會帶這個
-    if (kbId) openKB(kbId);
+    if (kbId) openKB(kbId); else openTabFromUrl();
     await refresh();
   } catch (e) { $('#msg').textContent = '連線失敗：' + (e.message || e); }
 }
@@ -514,6 +514,11 @@ function tab(which, noLoad) {
   if (which === 'k' && !kbLoaded && !noLoad) loadKB('');
 }
 ['m', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
+// 「選單」卡片的按鈕會帶 ?tab=tasks / gacha / kb
+function openTabFromUrl() {
+  const t = { tasks: 'm', gacha: 'g', kb: 'k' }[new URLSearchParams(location.search).get('tab')];
+  if (t) tab(t);
+}
 if (location.hash === '#gacha') tab('g');
 if (location.hash === '#kb') tab('k');
 init();
