@@ -180,10 +180,71 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tdby button[aria-pressed=true]{background:#2b2470;color:#fff;border-color:#7c6cff}
 .tdgrp{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:700}
 </style>
+<style>
+/* ---------- 電腦版儀表板（螢幕寬 1000px 以上才出現；手機版不變） ---------- */
+.desk{display:none}
+.dkpi{grid-template-columns:repeat(6,1fr);gap:10px}
+.dkpi button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;color:var(--ink);text-align:center;cursor:pointer}
+.dkpi button b{display:block;font-size:28px;line-height:1.2}
+.dkpi button span{font-size:13px;color:var(--mute)}
+.dkpi button[aria-pressed=true]{border-color:#7c6cff;box-shadow:0 0 0 2px #7c6cff55}
+.dfil{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.dfil select,.dfil input{min-height:38px;border:1px solid var(--line);border-radius:10px;background:#12131c;color:var(--ink);font:inherit;font-size:14px;padding:0 10px}
+.dfil input{flex:1;min-width:160px}
+.dtbl{width:100%;border-collapse:collapse;font-size:14px}
+.dtbl th{text-align:left;font-size:12px;color:var(--mute);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+.dtbl th[aria-sort]::after{content:' ▾';opacity:.7}
+.dtbl th[aria-sort=ascending]::after{content:' ▴'}
+.dtbl td{padding:9px 6px;border-bottom:1px solid #22253a;vertical-align:top}
+.dtbl tr:hover td{background:#171a29}
+.dtbl .st{font-weight:700;font-size:13px;white-space:nowrap}
+.dempty{color:var(--mute);padding:14px 6px}
+.dgrid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dbar{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.dbar .tr{height:14px;border-radius:7px;background:#22253a;overflow:hidden;display:flex}
+.dbar .tr i{display:block;height:100%}
+.dbar .n{text-align:right;color:var(--mute);white-space:nowrap}
+.dgr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid #22253a;font-size:14px}
+.dgr:last-child{border:0}
+.dgr small{color:var(--mute);font-size:12px}
+.dkb{padding:8px 0;border-bottom:1px solid #22253a;font-size:14px}
+.dkb:last-child{border:0}
+.dkb small{display:block;color:var(--mute);font-size:12px}
+.dlegend{display:flex;gap:12px;font-size:12px;color:var(--mute);margin-top:6px}
+.dlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+@media (min-width:1000px){
+  .wrap{max-width:1280px;padding:20px 28px 40px}
+  .desk{display:block}
+  .dkpi.desk{display:grid}
+  #p-t:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+  #p-t .dkpi{grid-column:1/-1}
+  #p-t .dmain{grid-column:1}
+  #p-t .dside{grid-column:2}
+  #p-t .dside .card:first-child{margin-top:0}
+  #p-t .mobileonly{display:none!important}
+  #p-t .dmain .card:first-child{margin-top:0}
+  #p-t .dgrid2 .card{margin-top:16px}
+  #p-t .dgrid2:first-child .card{margin-top:0}
+}
+</style>
   <section id="p-t" role="tabpanel" aria-labelledby="t-t">
+    <div class="desk dkpi" id="dKpi" role="group" aria-label="待辦統計（點一下篩選）"></div>
+    <div class="desk dmain">
+      <div class="card" id="dTeam" hidden><h3 id="dTeamTitle">團隊任務</h3>
+        <div class="dfil"><select id="dfDept" aria-label="依部門篩選"></select><select id="dfOwner" aria-label="依負責人篩選"></select><select id="dfGroup" aria-label="依來源群組篩選"></select><input id="dfQ" type="search" placeholder="搜尋任務…" aria-label="搜尋任務"></div>
+        <table class="dtbl"><thead><tr><th data-k="title">任務</th><th data-k="owner">負責人</th><th data-k="dept">部門</th><th data-k="group">來源群組</th><th data-k="due" aria-sort="ascending">期限</th><th data-k="status">狀態</th><th data-k="assigner">交辦人</th><th>動作</th></tr></thead><tbody id="dRows"></tbody></table>
+      </div>
+      <div class="dgrid2">
+        <div class="card"><h3 id="dGroupsTitle">依案件看進度</h3><div id="dGroups"></div></div>
+        <div class="card" id="dLoadCard" hidden><h3>每個人手上的工作量</h3><div id="dLoad"></div><div class="dlegend"><span><i style="background:#ff8a5c"></i>逾期</span><span><i style="background:#7c6cff"></i>未完成</span><span><i style="background:#5ee6b0"></i>本週完成</span></div></div>
+      </div>
+    </div>
+    <div class="dside">
     <div class="card" id="poolCard" hidden><h3 style="color:#74c0fc">🙋 部門待認領</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡沒指定人、歸你部門的工作。誰先按「我來」就是誰的。</p><ul class="tdl" id="todoPool"></ul></div>
     <div class="card"><h3>交辦給我的事</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡交辦給你、還沒完成的事，每晚 9 點整理後更新。做完按「完成」。</p><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
-    <div class="card" id="teamCard" hidden><h3 id="teamTitle">團隊任務</h3>
+    <div class="card desk" id="dKbCard2"><h3>知識庫本週新增</h3><div id="dKb"></div></div>
+    </div>
+    <div class="card mobileonly" id="teamCard" hidden><h3 id="teamTitle">團隊任務</h3>
       <div class="tdstats" id="teamStats"></div>
       <div class="tdby" role="group" aria-label="分組方式"><button type="button" data-by="person" aria-pressed="true">依負責人</button><button type="button" data-by="group" aria-pressed="false">依案件</button><button type="button" data-by="due" aria-pressed="false">依期限</button></div>
       <div id="teamList"></div></div>
@@ -552,7 +613,11 @@ const DEMO_TODOS = (() => {
   const pool = [{ id: 'd6', title: '整理這週的開箱素材', due: iso(4), status: '部門待認領', dept: '網紅組', group: '喬伊牙醫｜網紅群組', owner: '', assigner: '雅婷', badge: b('🙋', '網紅組待認領', '#74c0fc') }];
   team.push(Object.assign({}, pool[0]), { id: 'd7', title: '回覆網紅合作邀約', due: iso(1), status: '部門待認領', dept: '網紅組', group: '網紅群組', owner: '', assigner: '老闆', badge: b('🔺', '網紅組無人認領', '#ff6b6b') });
   const people = [{ id: 'p1', name: '阿光' }, { id: 'p2', name: '小莊' }, { id: 'p3', name: '志明' }];
-  return { ok: true, mine, pool, team, people, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7 } };
+  team.forEach(t => { t.dept = t.dept || ({ '你': '財務部', '阿光': '人事部' }[t.owner] || '社群組'); });
+  const groups = [{ group: '喬伊牙醫｜12月社群', open: 3, overdue: 1, unclaimed: 0, done: 4 }, { group: '喬伊牙醫｜網紅群組', open: 2, overdue: 0, unclaimed: 2, done: 1 }, { group: '行政群組', open: 1, overdue: 0, unclaimed: 0, done: 6 }, { group: '財務', open: 1, overdue: 0, unclaimed: 0, done: 2 }];
+  const workload = [{ name: '你', open: 3, overdue: 1, done: 5 }, { name: '志明', open: 2, overdue: 0, done: 3 }, { name: '阿光', open: 1, overdue: 0, done: 4 }];
+  const kbWeek = [{ id: 'k1', title: '計程車收據沒有統編怎麼辦', category: '問題排除', author: '小莊', created: iso(-1) }, { id: 'k2', title: '喬伊牙醫：圖片只用插畫', category: '客戶與廠商', author: '雅婷', created: iso(-2) }];
+  return { ok: true, mine, pool, team, people, groups, workload, kbWeek, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7, doneWeek: 13 } };
 })();
 async function loadTodos() {
   todoLoaded = true;
@@ -574,8 +639,61 @@ function todoItem(t, mine) {
     btn = `<select class="tdsel" data-assign="${esc(t.id)}" aria-label="指派給"><option value="">指派…</option>${todoData.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`;
   return `<li class="td"><div><b>${esc(t.title)}</b><span class="tdmeta" style="color:${TD_COL[t.badge.icon] || '#a5b0ff'}">${esc(t.badge.icon)} ${esc(t.badge.label)}</span><span class="tdsub">${sub}</span></div>${btn}</li>`;
 }
+// ---------- 電腦版儀表板 ----------
+let dKpiOn = '', dSort = { k: 'due', asc: true };
+const D_KPI = [
+  ['overdue', '逾期', '#ff8a5c', t => t.status === '待辦' && t.due && t.due < todayStr()],
+  ['today', '今天到期', '#ff6b6b', t => t.status === '待辦' && t.due === todayStr()],
+  ['week', '7 天內', '#ffd166', t => t.due && t.due >= todayStr() && t.due <= addD(todayStr(), 6)],
+  ['unclaimed', '部門待認領', '#74c0fc', t => t.status === '部門待認領'],
+  ['unclear', '待釐清', '#8b93a7', t => t.status === '未定'],
+  ['doneWeek', '本週完成', '#5ee6b0', null]];
+function todayStr() { const x = new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function addD(s, n) { const x = new Date(s + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function md(s) { return s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) : '—'; }
+function optList(el, label, vals) {
+  const cur = el.value;
+  el.innerHTML = `<option value="">${label}</option>` + [...new Set(vals.filter(Boolean))].sort().map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+}
+function renderDesk() {
+  const d = todoData, team = d.scope === 'mine' ? d.mine.concat(d.pool || []) : d.team;
+  const c = d.counts || {};
+  $('#dKpi').innerHTML = D_KPI.map(([k, label, col, f]) => `<button type="button" data-kpi="${k}" aria-pressed="${dKpiOn === k}"${f ? '' : ' disabled'}><b style="color:${col}">${f ? team.filter(f).length : (c.doneWeek || 0)}</b><span>${label}</span></button>`).join('');
+  const isTeam = d.scope === 'all' || d.scope === 'assigned';
+  $('#dTeam').hidden = !isTeam;
+  $('#dLoadCard').hidden = !isTeam;
+  $('#dGroupsTitle').textContent = isTeam ? '依案件看進度' : '我的任務依案件';
+  if (isTeam) {
+    $('#dTeamTitle').textContent = d.scope === 'all' ? '團隊任務（全部人）' : '我交辦出去的事';
+    optList($('#dfDept'), '全部部門', team.map(t => t.dept));
+    optList($('#dfOwner'), '全部負責人', team.map(t => t.status === '部門待認領' ? '（待認領）' : t.owner));
+    optList($('#dfGroup'), '全部群組', team.map(t => t.group));
+    const fd = $('#dfDept').value, fo = $('#dfOwner').value, fg = $('#dfGroup').value, q = $('#dfQ').value.trim();
+    const kf = (D_KPI.find(x => x[0] === dKpiOn) || [])[3];
+    let rows = team.filter(t => (!fd || t.dept === fd) && (!fo || (t.status === '部門待認領' ? '（待認領）' : t.owner) === fo) && (!fg || t.group === fg)
+      && (!q || (t.title + t.group + t.owner + t.assigner).indexOf(q) >= 0) && (!kf || kf(t)));
+    const key = dSort.k, dir = dSort.asc ? 1 : -1;
+    rows = rows.slice().sort((a, b) => String(a[key] || (key === 'due' ? '9999' : '')).localeCompare(String(b[key] || (key === 'due' ? '9999' : '')), 'zh-Hant') * dir);
+    document.querySelectorAll('.dtbl th[data-k]').forEach(th => { if (th.dataset.k === key) th.setAttribute('aria-sort', dSort.asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    $('#dRows').innerHTML = rows.length ? rows.map(t => {
+      const unowned = t.status === '未定' || t.status === '部門待認領';
+      const act = unowned && d.people && d.people.length ? `<select class="tdsel" data-assign="${esc(t.id)}" aria-label="指派給"><option value="">指派…</option>${d.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>` : '';
+      return `<tr><td>${esc(t.title)}</td><td>${unowned ? '—' : esc(t.owner)}</td><td>${esc(t.dept || '')}</td><td>${esc(t.group || '')}</td><td>${md(t.due)}</td><td class="st" style="color:${TD_COL[t.badge.icon] || '#a5b0ff'}">${esc(t.badge.icon)} ${esc(t.badge.label)}</td><td>${esc(t.assigner || '')}</td><td>${act}</td></tr>`;
+    }).join('') : '<tr><td colspan="8" class="dempty">沒有符合的任務</td></tr>';
+    const max = Math.max(1, ...(d.workload || []).map(w => w.open + w.done));
+    $('#dLoad').innerHTML = (d.workload || []).length ? d.workload.map(w => `<div class="dbar"><span>${esc(w.name)}</span><span class="tr" role="img" aria-label="${esc(w.name)}：未完成 ${w.open} 件，其中逾期 ${w.overdue} 件，本週完成 ${w.done} 件"><i style="width:${w.overdue / max * 100}%;background:#ff8a5c"></i><i style="width:${(w.open - w.overdue) / max * 100}%;background:#7c6cff"></i><i style="width:${w.done / max * 100}%;background:#5ee6b0"></i></span><span class="n">${w.open} 件${w.overdue ? '｜逾期 ' + w.overdue : ''}</span></div>`).join('') : '<p class="dempty">目前沒有人手上有任務。</p>';
+  }
+  $('#dGroups').innerHTML = (d.groups || []).length ? d.groups.map(g => `<div class="dgr"><span>${esc(g.group)}<br><small>未完成 ${g.open}${g.overdue ? '｜<span style="color:#ff8a5c">逾期 ' + g.overdue + '</span>' : ''}${g.unclaimed ? '｜<span style="color:#74c0fc">待認領 ' + g.unclaimed + '</span>' : ''}</small></span><span style="color:#5ee6b0;font-weight:700">本週完成 ${g.done}</span></div>`).join('') : '<p class="dempty">本週還沒有任務。</p>';
+  $('#dKb').innerHTML = (d.kbWeek || []).length ? d.kbWeek.map(k => `<div class="dkb">${esc(k.title)}<small>${esc(k.category || '')}${k.author ? '｜' + esc(k.author) : ''}｜${md(k.created)}</small></div>`).join('') : '<p class="dempty">本週還沒有新的知識卡。</p>';
+}
+$('#dKpi').addEventListener('click', e => { const b = e.target.closest('[data-kpi]'); if (!b || b.disabled) return; dKpiOn = dKpiOn === b.dataset.kpi ? '' : b.dataset.kpi; renderDesk(); });
+['#dfDept', '#dfOwner', '#dfGroup'].forEach(id => $(id).addEventListener('change', renderDesk));
+$('#dfQ').addEventListener('input', renderDesk);
+document.querySelector('.dtbl thead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; dSort = { k: th.dataset.k, asc: dSort.k === th.dataset.k ? !dSort.asc : true }; renderDesk(); });
+
 function renderTodos() {
   const d = todoData;
+  try { renderDesk(); } catch (e) { console.warn(e); }
   const pool = d.pool || [];
   $('#poolCard').hidden = !pool.length;
   $('#todoPool').innerHTML = pool.map(t => todoItem(t, 'claim')).join('');
