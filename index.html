@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0c11">
-<title>無限創意小幫手</title>
+<title>無限創意，有限扭蛋｜工作小幫手</title>
 <meta name="claude:search" content="工作日誌小幫手的積分扭蛋機與我的積分頁面，在 LINE 裡開啟。同仁用工作日誌賺到的積分轉扭蛋、看抽中的獎品，查看每日任務、搜尋公司知識庫（依身分組公開或私人），也能查看自己的等級、連續天數、徽章、今天賺的分數和部門參與率排行。畫面是黑底、淡紫藍霓虹的夜間遊樂場風格，呼應無限創意行銷官網。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -29,6 +29,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:440px;margin:0 auto;padding:12px 16px 36px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0 12px}
 .brand{font-weight:900;letter-spacing:.06em;font-size:15px}
+.brand .gd{color:var(--gold)}
+.brand small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mute);margin-top:1px}
 .coin{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:99px;background:#2a2410;border:1px solid #ffd16655;color:var(--gold);font-weight:900;font-size:19px;box-shadow:0 0 18px #ffd16622}
 .coin.bump{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.15)}}
@@ -43,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div class="wrap">
   <div id="demo" class="demo" hidden>展示模式：目前沒有連上系統，資料是示意。正式版從 LINE 開啟後會顯示你自己的積分。</div>
-  <div class="top"><span class="brand">無限<span class="hl">創意</span>小幫手</span><span class="coin" id="coin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b5870b" stroke-width="1.6"/></svg><span id="bal">—</span> 分</span></div>
+  <div class="top"><span class="brand">無限<span class="hl">創意</span>，有限<span class="gd">扭蛋</span><small>工作日誌小幫手</small></span><span class="coin" id="coin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b5870b" stroke-width="1.6"/></svg><span id="bal">—</span> 分</span></div>
   <div class="sub2"><span class="streak" id="stk"></span><button class="snd" id="snd" type="button" aria-pressed="false">音效：關</button></div>
   <div class="tabs" role="tablist"><button role="tab" id="t-t" aria-selected="true" aria-controls="p-t">我的任務</button><button role="tab" id="t-m" aria-selected="false" aria-controls="p-m">積分</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
 
@@ -98,7 +100,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="stage" id="stage">
       <div class="flash" id="flash"></div>
       <div class="marquee" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <p class="sign">無限扭蛋</p>
+      <p class="sign">有限扭蛋</p>
       <div class="machine" id="mc">
         <svg viewBox="0 0 350 360" role="img" aria-label="扭蛋機">
           <defs>
@@ -108,7 +110,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           </defs>
           <ellipse cx="175" cy="346" rx="125" ry="10" fill="#7c6cff" opacity=".25"/>
           <rect x="68" y="226" width="214" height="112" rx="20" fill="url(#body)" stroke="#a5b0ff" stroke-width="3" filter="url(#neon)"/>
-          <text x="175" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#a5b0ff" letter-spacing="3">INFINITE GACHA</text>
+          <text x="175" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#a5b0ff" letter-spacing="3">LIMITED GACHA</text>
           <circle id="glow" cx="175" cy="150" r="124" fill="none" stroke="#7c6cff" stroke-width="10" opacity=".35" filter="url(#neon)"/>
           <circle cx="175" cy="150" r="116" fill="#10111c" stroke="#a5b0ff" stroke-width="4"/>
           <g id="caps"></g>
@@ -754,7 +756,7 @@ function tab(which, noLoad) {
 // 「選單」卡片的按鈕會帶 ?tab=tasks（我的任務）/ team / points（積分）/ gacha / kb
 function openTabFromUrl() {
   const q = new URLSearchParams(location.search).get('tab');
-  const t = { todo: 't', team: 't', tasks: 't', points: 'm', gacha: 'g', kb: 'k' }[q] || 't'; // 沒指定就打開「我的任務」
+  const t = { todo: 't', team: 't', tasks: 't', points: 'm', gacha: 'g', kb: 'k' }[q] || { '#gacha': 'g', '#kb': 'k' }[location.hash] || 't'; // 沒指定就打開「我的任務」
   tab(t);
   if (q === 'team') setTimeout(() => { const c = $('#teamCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth' }); }, 1200);
 }
