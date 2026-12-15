@@ -170,6 +170,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tdsub{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .tdbtn{min-height:44px;min-width:64px;border:0;border-radius:12px;background:linear-gradient(135deg,#5ee6b0,#3bbf8c);color:#08281c;font-weight:900}
 .tdbtn:disabled{opacity:.5}
+.tdbtn.claim{background:linear-gradient(135deg,#74c0fc,#4c8dff);color:#04172e}
+.tdsel{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;max-width:120px}
 .tdstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:4px 0 8px}
 .tdstats b{display:block;font-size:22px}
 .tdstats span{font-size:11px;color:var(--mute)}
@@ -179,6 +181,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tdgrp{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:700}
 </style>
   <section id="p-t" role="tabpanel" aria-labelledby="t-t">
+    <div class="card" id="poolCard" hidden><h3 style="color:#74c0fc">🙋 部門待認領</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡沒指定人、歸你部門的工作。誰先按「我來」就是誰的。</p><ul class="tdl" id="todoPool"></ul></div>
     <div class="card"><h3>交辦給我的事</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡交辦給你、還沒完成的事，每晚 9 點整理後更新。做完按「完成」。</p><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
     <div class="card" id="teamCard" hidden><h3 id="teamTitle">團隊任務</h3>
       <div class="tdstats" id="teamStats"></div>
@@ -546,7 +549,10 @@ const DEMO_TODOS = (() => {
   const team = mine.concat([
     { id: 'd4', title: '請款資料整理', due: iso(0), status: '待辦', group: '財務', owner: '阿光', assigner: '老闆', badge: b('🔴', '今天到期', '#ff6b6b') },
     { id: 'd5', title: '素材給設計', due: iso(2), status: '未定', group: '喬伊牙醫｜12月社群', owner: '未定（小陳：志明或怡君）', assigner: '雅婷', badge: b('❔', '待釐清負責人', '#8b93a7') }]);
-  return { ok: true, mine, team, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, total: 5 } };
+  const pool = [{ id: 'd6', title: '整理這週的開箱素材', due: iso(4), status: '部門待認領', dept: '網紅組', group: '喬伊牙醫｜網紅群組', owner: '', assigner: '雅婷', badge: b('🙋', '網紅組待認領', '#74c0fc') }];
+  team.push(Object.assign({}, pool[0]), { id: 'd7', title: '回覆網紅合作邀約', due: iso(1), status: '部門待認領', dept: '網紅組', group: '網紅群組', owner: '', assigner: '老闆', badge: b('🔺', '網紅組無人認領', '#ff6b6b') });
+  const people = [{ id: 'p1', name: '阿光' }, { id: 'p2', name: '小莊' }, { id: 'p3', name: '志明' }];
+  return { ok: true, mine, pool, team, people, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7 } };
 })();
 async function loadTodos() {
   todoLoaded = true;
@@ -557,23 +563,31 @@ async function loadTodos() {
     renderTodos();
   } catch (e) { todoLoaded = false; $('#todoMine').innerHTML = '<li class="err">' + esc(e.message) + '</li>'; }
 }
-const TD_COL = { '🟠': '#ff8a5c', '🔴': '#ff6b6b', '🟡': '#ffd166', '⏳': '#ffd166', '❔': '#8b93a7', '⚪': '#a5b0ff' }; // 深色背景用的亮色
+const TD_COL = { '🟠': '#ff8a5c', '🔴': '#ff6b6b', '🟡': '#ffd166', '⏳': '#ffd166', '❔': '#8b93a7', '⚪': '#a5b0ff', '🙋': '#74c0fc', '🔺': '#ff6b6b' }; // 深色背景用的亮色
 function todoItem(t, mine) {
-  const sub = [t.group, mine ? '' : '負責：' + t.owner, t.assigner ? '交辦：' + t.assigner : ''].filter(Boolean).map(esc).join('｜');
-  const btn = mine && t.status !== '未定' ? `<button class="tdbtn" type="button" data-id="${esc(t.id)}">完成</button>` : '';
+  const unowned = t.status === '未定' || t.status === '部門待認領';
+  const sub = [t.group, mine || unowned ? '' : '負責：' + t.owner, t.assigner ? '交辦：' + t.assigner : ''].filter(Boolean).map(esc).join('｜');
+  let btn = '';
+  if (mine === 'claim') btn = `<button class="tdbtn claim" type="button" data-claim="${esc(t.id)}">我來</button>`;
+  else if (mine && !unowned) btn = `<button class="tdbtn" type="button" data-id="${esc(t.id)}">完成</button>`;
+  else if (!mine && unowned && todoData.people && todoData.people.length) // 主管、管理者可以直接指派
+    btn = `<select class="tdsel" data-assign="${esc(t.id)}" aria-label="指派給"><option value="">指派…</option>${todoData.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`;
   return `<li class="td"><div><b>${esc(t.title)}</b><span class="tdmeta" style="color:${TD_COL[t.badge.icon] || '#a5b0ff'}">${esc(t.badge.icon)} ${esc(t.badge.label)}</span><span class="tdsub">${sub}</span></div>${btn}</li>`;
 }
 function renderTodos() {
   const d = todoData;
+  const pool = d.pool || [];
+  $('#poolCard').hidden = !pool.length;
+  $('#todoPool').innerHTML = pool.map(t => todoItem(t, 'claim')).join('');
   $('#todoMine').innerHTML = d.mine.length ? d.mine.map(t => todoItem(t, true)).join('') : '<li class="sub">目前沒有交辦給你、還沒完成的事 🎉</li>';
   const showTeam = d.scope === 'all' || d.scope === 'assigned';
   $('#teamCard').hidden = !showTeam;
   if (!showTeam) return;
   $('#teamTitle').textContent = d.scope === 'all' ? '團隊任務（全部人）' : '我交辦出去的事';
   const c = d.counts;
-  $('#teamStats').innerHTML = [[c.overdue, '逾期', '#ff8a5c'], [c.today, '今天', '#ff6b6b'], [c.week, '7 天內', '#ffd166'], [c.unclear, '待釐清', '#8b93a7']]
+  $('#teamStats').innerHTML = [[c.overdue, '逾期', '#ff8a5c'], [c.today, '今天', '#ff6b6b'], [c.unclaimed || 0, '待認領', '#74c0fc'], [c.unclear, '待釐清', '#8b93a7']]
     .map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('');
-  const key = { person: t => t.owner, group: t => t.group || '（沒有來源群組）', due: t => t.badge.label }[teamBy];
+  const key = { person: t => t.status === '部門待認領' ? t.dept + '（待認領）' : t.owner, group: t => t.group || '（沒有來源群組）', due: t => t.badge.label }[teamBy];
   const groups = {};
   d.team.forEach(t => (groups[key(t)] = groups[key(t)] || []).push(t));
   $('#teamList').innerHTML = d.team.length ? Object.keys(groups).map(k => `<p class="tdgrp">${esc(k)}（${groups[k].length}）</p><ul class="tdl">${groups[k].map(t => todoItem(t, false)).join('')}</ul>`).join('') : '<p class="sub">目前沒有未完成的待辦 🎉</p>';
@@ -581,6 +595,17 @@ function renderTodos() {
 $('#p-t').addEventListener('click', async e => {
   const by = e.target.closest('.tdby button');
   if (by) { teamBy = by.dataset.by; document.querySelectorAll('.tdby button').forEach(b => b.setAttribute('aria-pressed', b === by)); renderTodos(); return; }
+  const cl = e.target.closest('[data-claim]');
+  if (cl) {
+    cl.disabled = true; cl.textContent = '…';
+    try {
+      const r = live ? await api({ action: 'todo_claim', id: cl.dataset.claim }) : { ok: true };
+      if (!r.ok) throw new Error(r.error || '失敗');
+      if (r.taken) $('#msg').textContent = '這件已經有人認領了，謝謝你 🙏';
+      await loadTodos();
+    } catch (err) { cl.disabled = false; cl.textContent = '我來'; $('#msg').textContent = err.message; }
+    return;
+  }
   const b = e.target.closest('.tdbtn'); if (!b) return;
   b.disabled = true; b.textContent = '…';
   try {
@@ -590,6 +615,16 @@ $('#p-t').addEventListener('click', async e => {
     todoData.team = todoData.team.filter(t => t.id !== b.dataset.id);
     renderTodos();
   } catch (err) { b.disabled = false; b.textContent = '完成'; $('#msg').textContent = err.message; }
+});
+
+$('#p-t').addEventListener('change', async e => {
+  const sel = e.target.closest('[data-assign]'); if (!sel || !sel.value) return;
+  sel.disabled = true;
+  try {
+    const r = live ? await api({ action: 'todo_assign', id: sel.dataset.assign, to: sel.value }) : { ok: true };
+    if (!r.ok) throw new Error(r.error || '失敗');
+    await loadTodos();
+  } catch (err) { sel.disabled = false; $('#msg').textContent = err.message; }
 });
 
 function tab(which, noLoad) {
