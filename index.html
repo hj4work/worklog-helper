@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="demo" class="demo" hidden>展示模式：目前沒有連上系統，資料是示意。正式版從 LINE 開啟後會顯示你自己的積分。</div>
   <div class="top"><span class="brand">無限<span class="hl">創意</span>小幫手</span><span class="coin" id="coin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b5870b" stroke-width="1.6"/></svg><span id="bal">—</span> 分</span></div>
   <div class="sub2"><span class="streak" id="stk"></span><button class="snd" id="snd" type="button" aria-pressed="false">音效：關</button></div>
-  <div class="tabs" role="tablist"><button role="tab" id="t-m" aria-selected="true" aria-controls="p-m">我的任務</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-t" aria-selected="false" aria-controls="p-t">待辦</button><button role="tab" id="t-m" aria-selected="true" aria-controls="p-m">任務</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
 
 <style>
 .stage{position:relative;border-radius:24px;padding:14px 10px 4px;background:radial-gradient(70% 60% at 50% 40%,#2b2470 0%,#12131c 75%);border:1px solid #3a3570;overflow:hidden}
@@ -160,6 +160,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mini i{display:block;height:100%;background:var(--lav)}
 .cap2{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
+<style>
+.tdl{list-style:none;margin:0;padding:0}
+.td{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.td:last-child{border:0}
+.td>div{flex:1;min-width:0}
+.td b{display:block;font-size:15px;line-height:1.4}
+.tdmeta{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.tdsub{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.tdbtn{min-height:44px;min-width:64px;border:0;border-radius:12px;background:linear-gradient(135deg,#5ee6b0,#3bbf8c);color:#08281c;font-weight:900}
+.tdbtn:disabled{opacity:.5}
+.tdstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:4px 0 8px}
+.tdstats b{display:block;font-size:22px}
+.tdstats span{font-size:11px;color:var(--mute)}
+.tdby{display:flex;gap:6px;margin:6px 0 4px}
+.tdby button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mute);font-weight:700}
+.tdby button[aria-pressed=true]{background:#2b2470;color:#fff;border-color:#7c6cff}
+.tdgrp{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:700}
+</style>
+  <section id="p-t" role="tabpanel" aria-labelledby="t-t" hidden>
+    <div class="card"><h3>我的待辦</h3><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
+    <div class="card" id="teamCard" hidden><h3 id="teamTitle">團隊待辦</h3>
+      <div class="tdstats" id="teamStats"></div>
+      <div class="tdby" role="group" aria-label="分組方式"><button type="button" data-by="person" aria-pressed="true">依負責人</button><button type="button" data-by="group" aria-pressed="false">依案件</button><button type="button" data-by="due" aria-pressed="false">依期限</button></div>
+      <div id="teamList"></div></div>
+  </section>
   <section id="p-m" role="tabpanel" aria-labelledby="t-m">
     <div class="lv"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b id="lvName">—</b><span class="sub" id="lvNext"></span></div>
       <div class="bar"><i id="lvBar" style="width:0"></i></div>
@@ -509,15 +534,76 @@ $('#kblist').addEventListener('click', async e => {
   catch (err) { b.textContent = '失敗'; b.disabled = false; }
 });
 
-function tab(which, noLoad) {
-  ['m', 'g', 'k'].forEach(x => { $('#t-' + x).setAttribute('aria-selected', x === which); $('#p-' + x).hidden = x !== which; });
-  if (which === 'k' && !kbLoaded && !noLoad) loadKB('');
+// ---------- 待辦（群組交辦的事；主管與 PM 另外看團隊進度） ----------
+let todoLoaded = false, todoData = null, teamBy = 'person';
+const DEMO_TODOS = (() => {
+  const d = new Date(), iso = n => { const x = new Date(d.getTime() + n * 864e5); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const b = (icon, label, color) => ({ icon, label, color });
+  const mine = [
+    { id: 'd1', title: '交 12 月社群初稿', due: iso(-1), status: '待辦', group: '喬伊牙醫｜12月社群', owner: '你', assigner: '雅婷', badge: b('🟠', '已逾期', '#ff8a5c') },
+    { id: 'd2', title: '改好喬伊牙醫報價單', due: iso(0), status: '待辦', group: '喬伊牙醫｜12月社群', owner: '你', assigner: '老闆', badge: b('🔴', '今天到期', '#ff6b6b') },
+    { id: 'd3', title: '確認廠商合約用印', due: iso(3), status: '待辦', group: '行政群組', owner: '你', assigner: '宛庭', badge: b('🟡', '3 天後', '#ffd166') }];
+  const team = mine.concat([
+    { id: 'd4', title: '請款資料整理', due: iso(0), status: '待辦', group: '財務', owner: '阿光', assigner: '老闆', badge: b('🔴', '今天到期', '#ff6b6b') },
+    { id: 'd5', title: '素材給設計', due: iso(2), status: '未定', group: '喬伊牙醫｜12月社群', owner: '未定（小陳：志明或怡君）', assigner: '雅婷', badge: b('❔', '待釐清負責人', '#8b93a7') }]);
+  return { ok: true, mine, team, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, total: 5 } };
+})();
+async function loadTodos() {
+  todoLoaded = true;
+  $('#todoMine').innerHTML = '<li class="sub">讀取中…</li>';
+  try {
+    todoData = live ? await api({ action: 'todos' }) : DEMO_TODOS;
+    if (!todoData.ok) throw new Error(todoData.error || '讀取失敗');
+    renderTodos();
+  } catch (e) { todoLoaded = false; $('#todoMine').innerHTML = '<li class="err">' + esc(e.message) + '</li>'; }
 }
-['m', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
-// 「選單」卡片的按鈕會帶 ?tab=tasks / gacha / kb
+const TD_COL = { '🟠': '#ff8a5c', '🔴': '#ff6b6b', '🟡': '#ffd166', '⏳': '#ffd166', '❔': '#8b93a7', '⚪': '#a5b0ff' }; // 深色背景用的亮色
+function todoItem(t, mine) {
+  const sub = [t.group, mine ? '' : '負責：' + t.owner, t.assigner ? '交辦：' + t.assigner : ''].filter(Boolean).map(esc).join('｜');
+  const btn = mine && t.status !== '未定' ? `<button class="tdbtn" type="button" data-id="${esc(t.id)}">完成</button>` : '';
+  return `<li class="td"><div><b>${esc(t.title)}</b><span class="tdmeta" style="color:${TD_COL[t.badge.icon] || '#a5b0ff'}">${esc(t.badge.icon)} ${esc(t.badge.label)}</span><span class="tdsub">${sub}</span></div>${btn}</li>`;
+}
+function renderTodos() {
+  const d = todoData;
+  $('#todoMine').innerHTML = d.mine.length ? d.mine.map(t => todoItem(t, true)).join('') : '<li class="sub">目前沒有派給你的待辦 🎉 群組裡交辦給你的事，每晚整理後會出現在這裡。</li>';
+  const showTeam = d.scope === 'all' || d.scope === 'assigned';
+  $('#teamCard').hidden = !showTeam;
+  if (!showTeam) return;
+  $('#teamTitle').textContent = d.scope === 'all' ? '團隊待辦' : '我交辦的待辦';
+  const c = d.counts;
+  $('#teamStats').innerHTML = [[c.overdue, '逾期', '#ff8a5c'], [c.today, '今天', '#ff6b6b'], [c.week, '7 天內', '#ffd166'], [c.unclear, '待釐清', '#8b93a7']]
+    .map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('');
+  const key = { person: t => t.owner, group: t => t.group || '（沒有來源群組）', due: t => t.badge.label }[teamBy];
+  const groups = {};
+  d.team.forEach(t => (groups[key(t)] = groups[key(t)] || []).push(t));
+  $('#teamList').innerHTML = d.team.length ? Object.keys(groups).map(k => `<p class="tdgrp">${esc(k)}（${groups[k].length}）</p><ul class="tdl">${groups[k].map(t => todoItem(t, false)).join('')}</ul>`).join('') : '<p class="sub">目前沒有未完成的待辦 🎉</p>';
+}
+$('#p-t').addEventListener('click', async e => {
+  const by = e.target.closest('.tdby button');
+  if (by) { teamBy = by.dataset.by; document.querySelectorAll('.tdby button').forEach(b => b.setAttribute('aria-pressed', b === by)); renderTodos(); return; }
+  const b = e.target.closest('.tdbtn'); if (!b) return;
+  b.disabled = true; b.textContent = '…';
+  try {
+    const r = live ? await api({ action: 'todo_done', id: b.dataset.id }) : { ok: true };
+    if (!r.ok) throw new Error(r.error || '失敗');
+    todoData.mine = todoData.mine.filter(t => t.id !== b.dataset.id);
+    todoData.team = todoData.team.filter(t => t.id !== b.dataset.id);
+    renderTodos();
+  } catch (err) { b.disabled = false; b.textContent = '完成'; $('#msg').textContent = err.message; }
+});
+
+function tab(which, noLoad) {
+  ['t', 'm', 'g', 'k'].forEach(x => { $('#t-' + x).setAttribute('aria-selected', x === which); $('#p-' + x).hidden = x !== which; });
+  if (which === 'k' && !kbLoaded && !noLoad) loadKB('');
+  if (which === 't' && !todoLoaded && !noLoad) loadTodos();
+}
+['t', 'm', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
+// 「選單」卡片的按鈕會帶 ?tab=todo / team / tasks / gacha / kb
 function openTabFromUrl() {
-  const t = { tasks: 'm', gacha: 'g', kb: 'k' }[new URLSearchParams(location.search).get('tab')];
+  const q = new URLSearchParams(location.search).get('tab');
+  const t = { todo: 't', team: 't', tasks: 'm', gacha: 'g', kb: 'k' }[q];
   if (t) tab(t);
+  if (q === 'team') setTimeout(() => { const c = $('#teamCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth' }); }, 1200);
 }
 if (location.hash === '#gacha') tab('g');
 if (location.hash === '#kb') tab('k');
