@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="demo" class="demo" hidden>展示模式：目前沒有連上系統，資料是示意。正式版從 LINE 開啟後會顯示你自己的積分。</div>
   <div class="top"><span class="brand">無限<span class="hl">創意</span>小幫手</span><span class="coin" id="coin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd166"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b5870b" stroke-width="1.6"/></svg><span id="bal">—</span> 分</span></div>
   <div class="sub2"><span class="streak" id="stk"></span><button class="snd" id="snd" type="button" aria-pressed="false">音效：關</button></div>
-  <div class="tabs" role="tablist"><button role="tab" id="t-t" aria-selected="false" aria-controls="p-t">待辦</button><button role="tab" id="t-m" aria-selected="true" aria-controls="p-m">任務</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-t" aria-selected="true" aria-controls="p-t">我的任務</button><button role="tab" id="t-m" aria-selected="false" aria-controls="p-m">積分</button><button role="tab" id="t-g" aria-selected="false" aria-controls="p-g">扭蛋機</button><button role="tab" id="t-k" aria-selected="false" aria-controls="p-k">知識庫</button></div>
 
 <style>
 .stage{position:relative;border-radius:24px;padding:14px 10px 4px;background:radial-gradient(70% 60% at 50% 40%,#2b2470 0%,#12131c 75%);border:1px solid #3a3570;overflow:hidden}
@@ -178,20 +178,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tdby button[aria-pressed=true]{background:#2b2470;color:#fff;border-color:#7c6cff}
 .tdgrp{font-size:13px;color:var(--mute);margin:12px 0 0;font-weight:700}
 </style>
-  <section id="p-t" role="tabpanel" aria-labelledby="t-t" hidden>
-    <div class="card"><h3>我的待辦</h3><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
-    <div class="card" id="teamCard" hidden><h3 id="teamTitle">團隊待辦</h3>
+  <section id="p-t" role="tabpanel" aria-labelledby="t-t">
+    <div class="card"><h3>交辦給我的事</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡交辦給你、還沒完成的事，每晚 9 點整理後更新。做完按「完成」。</p><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
+    <div class="card" id="teamCard" hidden><h3 id="teamTitle">團隊任務</h3>
       <div class="tdstats" id="teamStats"></div>
       <div class="tdby" role="group" aria-label="分組方式"><button type="button" data-by="person" aria-pressed="true">依負責人</button><button type="button" data-by="group" aria-pressed="false">依案件</button><button type="button" data-by="due" aria-pressed="false">依期限</button></div>
       <div id="teamList"></div></div>
   </section>
-  <section id="p-m" role="tabpanel" aria-labelledby="t-m">
+  <section id="p-m" role="tabpanel" aria-labelledby="t-m" hidden>
     <div class="lv"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b id="lvName">—</b><span class="sub" id="lvNext"></span></div>
       <div class="bar"><i id="lvBar" style="width:0"></i></div>
       <div class="stats"><div><b id="sMonth">—</b><span class="sub">本月積分</span></div><div><b id="sStreak">—</b><span class="sub">連續確認</span></div><div><b id="sHits">—</b><span class="sub">知識被查到</span></div></div></div>
-    <div class="card"><h3>今日任務</h3><div id="tasks"></div><p class="cap2" id="cap"></p></div>
+    <div class="card"><h3>今天可以拿的積分</h3><p class="sub" style="margin:0 0 6px;font-size:13px">回報進度、確認日誌、貢獻知識都能拿分，分數可以到「扭蛋機」抽獎。</p><div id="tasks"></div><p class="cap2" id="cap"></p></div>
     <div class="card"><div class="badges" id="badges"></div></div>
-    <div class="card"><h3>今天</h3><div id="today"></div></div>
+    <div class="card"><h3>今天拿到的積分</h3><div id="today"></div></div>
     <div class="card"><h3>本月部門參與率</h3><div id="depts"></div></div>
   </section>
 
@@ -565,11 +565,11 @@ function todoItem(t, mine) {
 }
 function renderTodos() {
   const d = todoData;
-  $('#todoMine').innerHTML = d.mine.length ? d.mine.map(t => todoItem(t, true)).join('') : '<li class="sub">目前沒有派給你的待辦 🎉 群組裡交辦給你的事，每晚整理後會出現在這裡。</li>';
+  $('#todoMine').innerHTML = d.mine.length ? d.mine.map(t => todoItem(t, true)).join('') : '<li class="sub">目前沒有交辦給你、還沒完成的事 🎉</li>';
   const showTeam = d.scope === 'all' || d.scope === 'assigned';
   $('#teamCard').hidden = !showTeam;
   if (!showTeam) return;
-  $('#teamTitle').textContent = d.scope === 'all' ? '團隊待辦' : '我交辦的待辦';
+  $('#teamTitle').textContent = d.scope === 'all' ? '團隊任務（全部人）' : '我交辦出去的事';
   const c = d.counts;
   $('#teamStats').innerHTML = [[c.overdue, '逾期', '#ff8a5c'], [c.today, '今天', '#ff6b6b'], [c.week, '7 天內', '#ffd166'], [c.unclear, '待釐清', '#8b93a7']]
     .map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('');
@@ -598,15 +598,15 @@ function tab(which, noLoad) {
   if (which === 't' && !todoLoaded && !noLoad) loadTodos();
 }
 ['t', 'm', 'g', 'k'].forEach(x => $('#t-' + x).addEventListener('click', () => tab(x)));
-// 「選單」卡片的按鈕會帶 ?tab=todo / team / tasks / gacha / kb
+// 「選單」卡片的按鈕會帶 ?tab=tasks（我的任務）/ team / points（積分）/ gacha / kb
 function openTabFromUrl() {
   const q = new URLSearchParams(location.search).get('tab');
-  const t = { todo: 't', team: 't', tasks: 'm', gacha: 'g', kb: 'k' }[q];
-  if (t) tab(t);
+  const t = { todo: 't', team: 't', tasks: 't', points: 'm', gacha: 'g', kb: 'k' }[q] || 't'; // 沒指定就打開「我的任務」
+  tab(t);
   if (q === 'team') setTimeout(() => { const c = $('#teamCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth' }); }, 1200);
 }
-if (location.hash === '#gacha') tab('g');
-if (location.hash === '#kb') tab('k');
+if (location.hash === '#gacha') tab('g', true);
+if (location.hash === '#kb') tab('k', true);
 init();
 }
 </script>
