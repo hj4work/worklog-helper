@@ -238,11 +238,65 @@ button{font:inherit;color:inherit;cursor:pointer}
   #p-t.solo .dmain{grid-column:2;grid-row:3}
   #p-t.solo .dgrid2{grid-template-columns:1fr}
 }
+/* ---------- 週報總覽＋甘特圖（老闆打開就看到；取代文字週報） ---------- */
+#gCard{grid-column:1/-1}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ghead h3{margin:0}
+.grng{display:flex;gap:4px;background:#12131c;border:1px solid var(--line);border-radius:10px;padding:3px}
+.grng button{border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;min-height:32px}
+.grng button[aria-pressed=true]{background:#2b2470;color:#fff}
+.gsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.gsum div{background:#12131c;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.gsum b{display:block;font-size:24px;line-height:1.2}
+.gsum span{font-size:12px;color:var(--mute)}
+.ghelp{background:#2a1418;border:1px solid #ff6b6b66;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.ghelp h4{margin:0 0 4px;font-size:14px;color:#ff9b9b}
+.ghelp li{margin:3px 0}
+.ghelp small{color:var(--mute)}
+.gwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gchart{--gl:260px;min-width:720px;position:relative;font-size:13px}
+.gaxis,.grow{display:grid;grid-template-columns:var(--gl) 1fr;align-items:center}
+.gaxis{border-bottom:1px solid var(--line);padding-bottom:4px;position:sticky;top:0}
+.gdays{position:relative;height:30px}
+.gdays span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--mute);text-align:center;line-height:1.25;white-space:nowrap}
+.gdays span.wk{color:#ffd166}
+.gdays span.td{color:#fff;font-weight:900}
+.grow{min-height:30px;border-bottom:1px solid #1d2032}
+.grow.gg{min-height:34px;background:#151827}
+.glab{padding:4px 8px 4px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.glab{position:sticky;left:0;z-index:2;background:var(--card);align-self:stretch;display:flex;align-items:center;gap:2px;flex-wrap:wrap;align-content:center}
+.gg .glab{background:#151827}
+.glab button{border:0;background:none;color:var(--ink);font-weight:800;padding:0;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glab small{color:var(--mute);font-weight:400;margin-left:4px}
+.grow.gt .glab{padding-left:18px;color:#c9cde0}
+.gtrack{position:relative;height:100%;min-height:26px}
+.gbar{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:6px;min-width:6px}
+.gg .gbar{height:8px;margin-top:-4px;opacity:.85}
+.gbar.done{background:#5ee6b0}
+.gbar.open{background:#7c6cff}
+.gbar.pool{background:#74c0fc}
+.gbar.late{background:#ff6b6b}
+.gbar.nodue{background:repeating-linear-gradient(90deg,#8b93a7 0 6px,transparent 6px 10px);height:4px;margin-top:-2px}
+.gbar.help{box-shadow:0 0 0 2px #ff6b6b}
+.gdot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ffd166}
+.gbg{position:absolute;top:0;bottom:0;left:var(--gl);right:0;pointer-events:none}
+.gbg i{position:absolute;top:0;bottom:0;background:#ffffff08}
+.gbg b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffd166aa}
+.gempty{color:var(--mute);padding:14px 0}
+@media (max-width:999px){.gsum{grid-template-columns:repeat(2,1fr)}.gchart{--gl:140px;min-width:620px;font-size:12px}.glab small{display:block;margin:0}.grow.gt .glab{padding-left:10px}}
 .kpinote{font-size:13px;color:var(--mute);margin:0 0 6px}
 .kpinote button{border:0;background:none;color:var(--lav);font:inherit;font-weight:700;padding:0 4px;cursor:pointer}
 </style>
   <section id="p-t" role="tabpanel" aria-labelledby="t-t">
     <p class="pun" style="grid-column:1/-1">無限<span class="a">交辦</span>，有限<span class="b">人手</span></p>
+    <div class="card" id="gCard" hidden>
+      <div class="ghead"><h3 id="gTitle">本週總覽</h3>
+        <div class="grng" role="group" aria-label="甘特圖時間範圍"><button type="button" data-rng="a" aria-pressed="true">前 1 週～後 2 週</button><button type="button" data-rng="b" aria-pressed="false">這週＋下週</button><button type="button" data-rng="c" aria-pressed="false">整個月</button></div></div>
+      <div class="gsum" id="gSum"></div>
+      <div class="ghelp" id="gHelp" hidden></div>
+      <div class="gwrap"><div class="gchart" id="gChart"></div></div>
+      <div class="dlegend"><span><i style="background:#5ee6b0"></i>已完成</span><span><i style="background:#7c6cff"></i>進行中</span><span><i style="background:#74c0fc"></i>部門待認領</span><span><i style="background:#ff6b6b"></i>逾期（紅色是超過期限的天數）</span><span><i style="background:#8b93a7"></i>沒有期限</span><span><i style="background:#ffd166"></i>今天</span></div>
+    </div>
     <div class="desk dkpi" id="dKpi" role="group" aria-label="待辦統計（點一下篩選）"></div>
     <div class="desk dmain">
       <div class="card" id="dTeam" hidden><h3 id="dTeamTitle">團隊任務</h3>
@@ -630,6 +684,7 @@ const DEMO_TODOS = (() => {
     { id: 'd1', title: '交 12 月社群初稿', due: iso(-1), status: '待辦', group: '喬伊牙醫｜12月社群', owner: '你', assigner: '雅婷', badge: b('🟠', '已逾期', '#ff8a5c') },
     { id: 'd2', title: '改好喬伊牙醫報價單', due: iso(0), status: '待辦', group: '喬伊牙醫｜12月社群', owner: '你', assigner: '老闆', badge: b('🔴', '今天到期', '#ff6b6b') },
     { id: 'd3', title: '確認廠商合約用印', due: iso(3), status: '待辦', group: '行政群組', owner: '你', assigner: '宛庭', badge: b('🟡', '3 天後', '#ffd166') }];
+  mine[0].created = iso(-6); mine[1].created = iso(-3); mine[2].created = iso(-1);
   const team = mine.concat([
     { id: 'd4', title: '請款資料整理', due: iso(0), status: '待辦', group: '財務', owner: '阿光', assigner: '老闆', badge: b('🔴', '今天到期', '#ff6b6b') },
     { id: 'd5', title: '素材給設計', due: iso(2), status: '未定', group: '喬伊牙醫｜12月社群', owner: '未定（小陳：志明或怡君）', assigner: '雅婷', badge: b('❔', '待釐清負責人', '#8b93a7') }]);
@@ -637,10 +692,18 @@ const DEMO_TODOS = (() => {
   team.push(Object.assign({}, pool[0]), { id: 'd7', title: '回覆網紅合作邀約', due: iso(1), status: '部門待認領', dept: '網紅組', group: '網紅群組', owner: '', assigner: '老闆', badge: b('🔺', '網紅組無人認領', '#ff6b6b') });
   const people = [{ id: 'p1', name: '阿光' }, { id: 'p2', name: '小莊' }, { id: 'p3', name: '志明' }];
   team.forEach(t => { t.dept = t.dept || ({ '你': '財務部', '阿光': '人事部' }[t.owner] || '社群組'); });
+  const cr = { d4: -4, d5: -2, d6: 0, d7: -1 };
+  team.forEach(t => { if (!t.created) t.created = iso(cr[t.id] || -2); });
+  team.find(t => t.id === 'd4').basis = '老闆 12/14 的訊息｜12/15 日誌的問題（需要協助）';
+  const recentDone = [
+    { id: 'r1', title: '寄出喬伊牙醫 11 月結案報告', status: '已完成', group: '喬伊牙醫｜12月社群', owner: '志明', created: iso(-9), due: iso(-5), doneAt: iso(-5) },
+    { id: 'r2', title: '整理 11 月請款單', status: '已完成', group: '財務', owner: '你', created: iso(-8), due: iso(-3), doneAt: iso(-4) },
+    { id: 'r3', title: '提供心偲錄影給老闆', status: '已完成', group: '行政群組', owner: '阿光', created: iso(-3), due: iso(-1), doneAt: iso(0) },
+    { id: 'r4', title: '網紅合作名單初稿', status: '已完成', group: '喬伊牙醫｜網紅群組', owner: '怡君', created: iso(-6), due: iso(-2), doneAt: iso(-1) }];
   const groups = [{ group: '喬伊牙醫｜12月社群', open: 3, overdue: 1, unclaimed: 0, done: 4 }, { group: '喬伊牙醫｜網紅群組', open: 2, overdue: 0, unclaimed: 2, done: 1 }, { group: '行政群組', open: 1, overdue: 0, unclaimed: 0, done: 6 }, { group: '財務', open: 1, overdue: 0, unclaimed: 0, done: 2 }];
   const workload = [{ name: '你', open: 3, overdue: 1, done: 5 }, { name: '志明', open: 2, overdue: 0, done: 3 }, { name: '阿光', open: 1, overdue: 0, done: 4 }];
   const kbWeek = [{ id: 'k1', title: '計程車收據沒有統編怎麼辦', category: '問題排除', author: '小莊', created: iso(-1) }, { id: 'k2', title: '喬伊牙醫：圖片只用插畫', category: '客戶與廠商', author: '雅婷', created: iso(-2) }];
-  return { ok: true, mine, pool, team, people, groups, workload, kbWeek, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7, doneWeek: 13 } };
+  return { ok: true, mine, pool, team, people, groups, workload, kbWeek, recentDone, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7, doneWeek: 13 } };
 })();
 async function loadTodos(quiet) {
   todoLoaded = true;
@@ -750,9 +813,116 @@ $('#dKpi').addEventListener('click', e => { const b = e.target.closest('[data-kp
 $('#dfQ').addEventListener('input', renderDesk);
 document.querySelector('.dtbl thead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; dSort = { k: th.dataset.k, asc: dSort.k === th.dataset.k ? !dSort.asc : true }; renderDesk(); });
 
+// ---------- 週報總覽＋甘特圖 ----------
+// 一個案件（來源群組）一條，點開看每件任務。橫條：建立日 → 期限（已完成的畫到完成那天）；逾期的紅色畫到今天。
+let gRange = 'a';
+const gOpen = new Set();
+let gTouched = false;
+const gYmd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const gDate = s => { const p = String(s).slice(0, 10).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const gAdd = (s, n) => { const x = gDate(s); x.setDate(x.getDate() + n); return gYmd(x); };
+const gDiff = (a, b) => Math.round((gDate(b) - gDate(a)) / 864e5);
+const gMd = s => { const x = gDate(s); return (x.getMonth() + 1) + '/' + x.getDate(); };
+const gMon = s => gAdd(s, -((gDate(s).getDay() + 6) % 7));
+const needHelp = t => /需要協助/.test(t.basis || '');
+function gWindow(today) {
+  if (gRange === 'b') { const m = gMon(today); return [m, gAdd(m, 13)]; }
+  if (gRange === 'c') { const x = gDate(today); return [gYmd(new Date(x.getFullYear(), x.getMonth(), 1)), gYmd(new Date(x.getFullYear(), x.getMonth() + 1, 0))]; }
+  return [gAdd(today, -7), gAdd(today, 14)];
+}
+/** 一件任務在甘特圖上的樣子：開始、結束、種類 */
+function gSpan(t, today) {
+  const d10 = s => s ? String(s).slice(0, 10) : '';
+  const due = d10(t.due), doneAt = d10(t.doneAt);
+  let start = d10(t.created) || doneAt || due || today;
+  if (t.status === '已完成') { const end = doneAt || due || start; if (end < start) start = end; return { start, end, kind: 'done' }; }
+  if (!due) return { start, end: today > start ? today : start, kind: 'nodue' };
+  if (due < start) start = due;
+  if (due < today && t.status === '待辦') return { start, end: today, due, kind: 'late' };
+  return { start, end: due, kind: t.status === '部門待認領' ? 'pool' : 'open' };
+}
+function renderGantt(d) {
+  const card = $('#gCard');
+  const isTeam = isTeamScope(d.scope);
+  const open = isTeam ? (d.team || []) : (d.mine || []);
+  const seen = new Set(open.map(t => t.id));
+  const done = (d.recentDone || d.done || []).filter(t => !seen.has(t.id) && seen.add(t.id));
+  const all = open.concat(done);
+  card.hidden = !all.length && !isTeam;
+  if (card.hidden) return;
+  const today = gYmd(new Date()), ws = gMon(today), [from, to] = gWindow(today), span = gDiff(from, to) + 1;
+  $('#gTitle').textContent = (isTeam ? '本週總覽' : '我的本週總覽') + '　' + gMd(ws) + '–' + gMd(gAdd(ws, 6));
+  // 週報摘要
+  const helps = open.filter(needHelp);
+  const doneWeek = done.filter(t => String(t.doneAt || '').slice(0, 10) >= ws).length;
+  const late = open.filter(t => t.status === '待辦' && t.due && String(t.due).slice(0, 10) < today).length;
+  const dueWeek = open.filter(t => t.due && String(t.due).slice(0, 10) >= today && String(t.due).slice(0, 10) <= gAdd(ws, 6)).length;
+  $('#gSum').innerHTML = [['🆘', helps.length, '需要協助', helps.length ? '#ff9b9b' : ''], ['✅', doneWeek, '本週完成', '#5ee6b0'], ['⏰', late, '已逾期', late ? '#ff6b6b' : ''], ['📅', dueWeek, '本週還要到期', '']]
+    .map(([i, n, l, c]) => `<div><b style="${c ? 'color:' + c : ''}">${n}</b><span>${i} ${l}</span></div>`).join('');
+  $('#gHelp').hidden = !helps.length;
+  if (helps.length) $('#gHelp').innerHTML = '<h4>🆘 需要協助</h4><ul style="margin:0;padding-left:18px">' + helps.map(t => `<li>${esc(t.title)} <small>— ${esc(t.owner)}${t.due ? '，期限 ' + gMd(t.due) : ''}</small></li>`).join('') + '</ul>';
+  // 依案件分組
+  const groups = {};
+  all.forEach(t => { const s = gSpan(t, today); if (s.end < from || s.start > to) return; const k = t.group || '（沒有來源群組）'; (groups[k] = groups[k] || []).push({ t, s }); });
+  const keys = Object.keys(groups).sort((a, b) => {
+    const sc = k => groups[k].filter(x => x.s.kind === 'late').length * 100 + groups[k].filter(x => needHelp(x.t) && x.s.kind !== 'done').length * 50 + groups[k].filter(x => x.s.kind !== 'done').length;
+    return sc(b) - sc(a) || a.localeCompare(b);
+  });
+  if (!gTouched && keys.length <= 4) keys.forEach(k => gOpen.add(k));
+  const pct = s => (gDiff(from, s) / span * 100);
+  const bar = (s, cls, title) => {
+    const a = s.start < from ? from : s.start, b = s.end > to ? to : s.end;
+    const out = [];
+    if (s.kind === 'late') {
+      const dd = s.due < from ? from : s.due;
+      if (s.due >= from) out.push(`<i class="gbar open ${cls}" style="left:${pct(a)}%;width:${(gDiff(a, dd) + 1) / span * 100}%"></i>`);
+      out.push(`<i class="gbar late ${cls}" style="left:${pct(s.due >= from ? gAdd(dd, 1) : dd)}%;width:${Math.max(gDiff(s.due >= from ? gAdd(dd, 1) : dd, b) + 1, 0.3) / span * 100}%"></i>`);
+    } else out.push(`<i class="gbar ${s.kind} ${cls}" style="left:${pct(a)}%;width:${(gDiff(a, b) + 1) / span * 100}%"></i>`);
+    if (s.kind === 'nodue' && s.start >= from) out.push(`<i class="gdot" style="left:${pct(s.start) + 0.5 / span * 100}%;background:#8b93a7"></i>`);
+    return `<div class="gtrack" title="${esc(title)}">${out.join('')}</div>`;
+  };
+  // 日期刻度：天數少每天標，多就隔天標；週一標成黃色
+  const step = span > 21 ? 2 : 1;
+  let axis = '', bg = '';
+  for (let i = 0; i < span; i++) {
+    const day = gAdd(from, i), dow = gDate(day).getDay();
+    if (dow === 0 || dow === 6) bg += `<i style="left:${i / span * 100}%;width:${1 / span * 100}%"></i>`;
+    const ti = gDiff(from, today);
+    if ((i % step === 0 && Math.abs(i - ti) > 1) || day === today) axis += `<span class="${day === today ? 'td' : dow === 1 ? 'wk' : ''}" style="left:${(i + 0.5) / span * 100}%">${gMd(day)}<br>${'日一二三四五六'[dow]}</span>`;
+  }
+  if (today >= from && today <= to) bg += `<b style="left:${(gDiff(from, today) + 0.5) / span * 100}%"></b>`;
+  const kindLabel = { done: '已完成', open: '進行中', pool: '部門待認領', late: '已逾期', nodue: '沒有期限' };
+  const rows = keys.map(k => {
+    const items = groups[k].sort((x, y) => (x.s.kind === 'done') - (y.s.kind === 'done') || (x.s.end > y.s.end ? 1 : -1));
+    const nDone = items.filter(x => x.s.kind === 'done').length, nLate = items.filter(x => x.s.kind === 'late').length;
+    const gs = { start: items.reduce((m, x) => x.s.start < m ? x.s.start : m, items[0].s.start), end: items.reduce((m, x) => x.s.end > m ? x.s.end : m, items[0].s.end) };
+    // 案件那一條：全部完成＝綠、剩下的都在待認領＝藍、其他＝紫（逾期件數寫在名稱旁邊）
+    const nPool = items.filter(x => x.s.kind === 'pool').length;
+    gs.kind = nDone === items.length ? 'done' : nDone + nPool === items.length ? 'pool' : 'open';
+    const isOpen = gOpen.has(k);
+    let h = `<div class="grow gg"><div class="glab"><button type="button" data-gg="${esc(k)}" aria-expanded="${isOpen}">${isOpen ? '▾' : '▸'} ${esc(k)}</button><small>${nDone}/${items.length} 完成${nLate ? '，<span style="color:#ff6b6b">' + nLate + ' 件逾期</span>' : ''}</small></div>${bar(gs, '', k + '：' + gMd(gs.start) + '–' + gMd(gs.end) + '，' + nDone + '/' + items.length + ' 完成' + (nLate ? '，' + nLate + ' 件逾期' : ''))}</div>`;
+    if (isOpen) h += items.map(({ t, s }) => {
+      const tip = `${t.title}｜${t.owner || '未定'}｜${kindLabel[s.kind]}｜${gMd(s.start)} 開始` + (t.due ? `，期限 ${gMd(t.due)}` : '，沒有期限') + (s.kind === 'done' && t.doneAt ? `，${gMd(t.doneAt)} 完成` : '') + (needHelp(t) ? '｜需要協助' : '');
+      return `<div class="grow gt"><div class="glab" title="${esc(tip)}">${needHelp(t) && s.kind !== 'done' ? '🆘 ' : ''}${esc(t.title)}<small>${esc(t.owner || '')}</small></div>${bar(s, needHelp(t) && s.kind !== 'done' ? 'help' : '', tip)}</div>`;
+    }).join('');
+    return h;
+  }).join('');
+  const firstDraw = !$('#gChart').innerHTML;
+  $('#gChart').innerHTML = `<div class="gbg">${bg}</div><div class="gaxis"><div class="glab"><small>案件（點開看任務）</small></div><div class="gdays">${axis}</div></div>` + (rows || `<div class="gempty">${gMd(from)}–${gMd(to)} 沒有任務</div>`);
+  // 手機上圖比螢幕寬：第一次畫好就捲到「今天」附近
+  const wrap = $('.gwrap');
+  if (firstDraw && wrap.scrollWidth > wrap.clientWidth && today >= from && today <= to) {
+    const lab = parseFloat(getComputedStyle($('#gChart')).getPropertyValue('--gl')) || 140;
+    wrap.scrollLeft = Math.max(0, (wrap.scrollWidth - lab) * gDiff(from, today) / span - (wrap.clientWidth - lab) / 2);
+  }
+}
+$('#gChart').addEventListener('click', e => { const b = e.target.closest('[data-gg]'); if (!b) return; gTouched = true; const k = b.dataset.gg; gOpen.has(k) ? gOpen.delete(k) : gOpen.add(k); renderGantt(todoData); });
+document.querySelector('.grng').addEventListener('click', e => { const b = e.target.closest('[data-rng]'); if (!b) return; gRange = b.dataset.rng; document.querySelectorAll('.grng button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderGantt(todoData); });
+
 function renderTodos() {
   const d = todoData;
   try { renderDesk(); } catch (e) { console.warn(e); }
+  try { renderGantt(d); } catch (e) { console.warn(e); }
   // 一般同仁沒有團隊表格：上方統計（電腦版）改成篩選自己的清單
   const kf = !isTeamScope(d.scope) && dKpiOn ? (D_KPI.find(x => x[0] === dKpiOn) || [])[3] : null;
   const kLabel = kf ? D_KPI.find(x => x[0] === dKpiOn)[1] : '';
