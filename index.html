@@ -232,7 +232,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   #p-t .dmain .card:first-child{margin-top:0}
   #p-t .dgrid2 .card{margin-top:16px}
   #p-t .dgrid2:first-child .card{margin-top:0}
+  /* 一般同仁（沒有團隊表格）：我的任務放左邊寬欄，案件進度放右邊 */
+  #p-t.solo:not([hidden]){grid-template-columns:minmax(0,1fr) 340px}
+  #p-t.solo .dside{grid-column:1;grid-row:3}
+  #p-t.solo .dmain{grid-column:2;grid-row:3}
+  #p-t.solo .dgrid2{grid-template-columns:1fr}
 }
+.kpinote{font-size:13px;color:var(--mute);margin:0 0 6px}
+.kpinote button{border:0;background:none;color:var(--lav);font:inherit;font-weight:700;padding:0 4px;cursor:pointer}
 </style>
   <section id="p-t" role="tabpanel" aria-labelledby="t-t">
     <p class="pun" style="grid-column:1/-1">無限<span class="a">交辦</span>，有限<span class="b">人手</span></p>
@@ -248,8 +255,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
     </div>
     <div class="dside">
+    <div class="card"><h3>交辦給我的事</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡交辦給你、還沒完成的事，白天大約每小時更新。做完按「完成」，期限可以直接改。</p><p class="kpinote" id="kpiNote" hidden></p><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
     <div class="card" id="poolCard" hidden><h3 style="color:#74c0fc">🙋 部門待認領</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡沒指定人、歸你部門的工作。誰先按「我來」就是誰的。</p><ul class="tdl" id="todoPool"></ul></div>
-    <div class="card"><h3>交辦給我的事</h3><p class="sub" style="margin:0 0 4px;font-size:13px">群組裡交辦給你、還沒完成的事，白天大約每小時更新。做完按「完成」，期限可以直接改。</p><ul class="tdl" id="todoMine"><li class="sub">讀取中…</li></ul></div>
     <div class="card" id="doneCard" hidden><h3>本週完成</h3><p class="sub" style="margin:0 0 4px;font-size:13px">按錯了可以按「復原」，會放回上面的清單。</p><ul class="tdl" id="todoDone"></ul></div>
     <div class="card desk" id="dKbCard2"><h3>知識庫本週新增</h3><div id="dKb"></div></div>
     </div>
@@ -653,10 +660,14 @@ function send(body, before, okMsg) {
   pending++;
   api(body).then(r => {
     if (!r.ok) throw new Error(r.error || '失敗');
-    if (r.taken) toast('這件已經有人認領了，謝謝你 🙏');
-    else if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
+    if (r.taken) { // 別人先認領了：馬上從自己的清單拿掉，不用等同步
+      pull('mine', body.id); pull('pool', body.id); renderTodos();
+      toast('這件已經有人認領了，謝謝你 🙏');
+    } else if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
   }).catch(err => {
-    todoData = before; renderTodos(); toast('沒有成功，已改回原本的狀態：' + err.message);
+    // 只有這一件在送：直接改回。還有別件在送：不整個改回（會蓋掉別件成功的結果），等全部送完再跟伺服器同步
+    if (pending === 1) { todoData = before; renderTodos(); toast('沒有成功，已改回原本的狀態：' + err.message); }
+    else toast('有一件沒有成功（' + err.message + '），等一下會自動更新成正確的狀態');
   }).finally(() => {
     pending--;
     clearTimeout(syncTimer);
@@ -686,6 +697,8 @@ function todoItem(t, mine) {
 }
 // ---------- 電腦版儀表板 ----------
 let dKpiOn = '', dSort = { k: 'due', asc: true };
+const isTeamScope = s => s === 'all' || s === 'assigned' || s === 'unit';
+function teamTitleOf(d) { return d.scope === 'all' ? '團隊任務（全部人）' : d.scope === 'unit' ? (d.unit || '單位') + '任務（互為職代）' : '我交辦出去的事'; }
 const D_KPI = [
   ['overdue', '逾期', '#ff8a5c', t => t.status === '待辦' && t.due && t.due < todayStr()],
   ['today', '今天到期', '#ff6b6b', t => t.status === '待辦' && t.due === todayStr()],
@@ -704,12 +717,13 @@ function renderDesk() {
   const d = todoData, team = d.scope === 'mine' ? d.mine.concat(d.pool || []) : d.team;
   const c = d.counts || {};
   $('#dKpi').innerHTML = D_KPI.map(([k, label, col, f]) => `<button type="button" data-kpi="${k}" aria-pressed="${dKpiOn === k}"${f ? '' : ' disabled'}><b style="color:${col}">${f ? team.filter(f).length : (c.doneWeek || 0)}</b><span>${label}</span></button>`).join('');
-  const isTeam = d.scope === 'all' || d.scope === 'assigned';
+  const isTeam = isTeamScope(d.scope);
+  $('#p-t').classList.toggle('solo', !isTeam);
   $('#dTeam').hidden = !isTeam;
   $('#dLoadCard').hidden = !isTeam;
   $('#dGroupsTitle').textContent = isTeam ? '依案件看進度' : '我的任務依案件';
   if (isTeam) {
-    $('#dTeamTitle').textContent = d.scope === 'all' ? '團隊任務（全部人）' : '我交辦出去的事';
+    $('#dTeamTitle').textContent = teamTitleOf(d);
     optList($('#dfDept'), '全部部門', team.map(t => t.dept));
     optList($('#dfOwner'), '全部負責人', team.map(t => t.status === '部門待認領' ? '（待認領）' : t.owner));
     optList($('#dfGroup'), '全部群組', team.map(t => t.group));
@@ -731,7 +745,7 @@ function renderDesk() {
   $('#dGroups').innerHTML = (d.groups || []).length ? d.groups.map(g => `<div class="dgr"><span>${esc(g.group)}<br><small>未完成 ${g.open}${g.overdue ? '｜<span style="color:#ff8a5c">逾期 ' + g.overdue + '</span>' : ''}${g.unclaimed ? '｜<span style="color:#74c0fc">待認領 ' + g.unclaimed + '</span>' : ''}</small></span><span style="color:#5ee6b0;font-weight:700">本週完成 ${g.done}</span></div>`).join('') : '<p class="dempty">本週還沒有任務。</p>';
   $('#dKb').innerHTML = (d.kbWeek || []).length ? d.kbWeek.map(k => `<div class="dkb">${esc(k.title)}<small>${esc(k.category || '')}${k.author ? '｜' + esc(k.author) : ''}｜${md(k.created)}</small></div>`).join('') : '<p class="dempty">本週還沒有新的知識卡。</p>';
 }
-$('#dKpi').addEventListener('click', e => { const b = e.target.closest('[data-kpi]'); if (!b || b.disabled) return; dKpiOn = dKpiOn === b.dataset.kpi ? '' : b.dataset.kpi; renderDesk(); });
+$('#dKpi').addEventListener('click', e => { const b = e.target.closest('[data-kpi]'); if (!b || b.disabled) return; dKpiOn = dKpiOn === b.dataset.kpi ? '' : b.dataset.kpi; renderTodos(); });
 ['#dfDept', '#dfOwner', '#dfGroup'].forEach(id => $(id).addEventListener('change', renderDesk));
 $('#dfQ').addEventListener('input', renderDesk);
 document.querySelector('.dtbl thead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; dSort = { k: th.dataset.k, asc: dSort.k === th.dataset.k ? !dSort.asc : true }; renderDesk(); });
@@ -739,17 +753,24 @@ document.querySelector('.dtbl thead').addEventListener('click', e => { const th 
 function renderTodos() {
   const d = todoData;
   try { renderDesk(); } catch (e) { console.warn(e); }
-  const pool = d.pool || [];
+  // 一般同仁沒有團隊表格：上方統計（電腦版）改成篩選自己的清單
+  const kf = !isTeamScope(d.scope) && dKpiOn ? (D_KPI.find(x => x[0] === dKpiOn) || [])[3] : null;
+  const kLabel = kf ? D_KPI.find(x => x[0] === dKpiOn)[1] : '';
+  const mineAll = d.mine || [], poolAll = d.pool || [];
+  const mineShown = kf ? mineAll.filter(kf) : mineAll;
+  const pool = kf ? poolAll.filter(kf) : poolAll;
+  $('#kpiNote').hidden = !kf;
+  if (kf) $('#kpiNote').innerHTML = `只顯示「${esc(kLabel)}」${mineShown.length + pool.length} 件<button type="button" data-kpiclear>顯示全部</button>`;
   const done = d.done || [];
   $('#doneCard').hidden = !done.length;
   $('#todoDone').innerHTML = done.map(t => todoItem(t, 'done')).join('');
   $('#poolCard').hidden = !pool.length;
   $('#todoPool').innerHTML = pool.map(t => todoItem(t, 'claim')).join('');
-  $('#todoMine').innerHTML = d.mine.length ? d.mine.map(t => todoItem(t, true)).join('') : '<li class="sub">目前沒有交辦給你、還沒完成的事 🎉</li>';
-  const showTeam = d.scope === 'all' || d.scope === 'assigned';
+  $('#todoMine').innerHTML = mineShown.length ? mineShown.map(t => todoItem(t, true)).join('') : kf ? '<li class="sub">交辦給你的事裡，沒有「' + esc(kLabel) + '」的。</li>' : '<li class="sub">目前沒有交辦給你、還沒完成的事 🎉</li>';
+  const showTeam = isTeamScope(d.scope);
   $('#teamCard').hidden = !showTeam;
   if (!showTeam) return;
-  $('#teamTitle').textContent = d.scope === 'all' ? '團隊任務（全部人）' : '我交辦出去的事';
+  $('#teamTitle').textContent = teamTitleOf(d);
   const c = d.counts;
   $('#teamStats').innerHTML = [[c.overdue, '逾期', '#ff8a5c'], [c.today, '今天', '#ff6b6b'], [c.unclaimed || 0, '待認領', '#74c0fc'], [c.unclear, '待釐清', '#8b93a7']]
     .map(([n, l, col]) => `<div><b style="color:${col}">${n}</b><span>${l}</span></div>`).join('');
@@ -759,6 +780,7 @@ function renderTodos() {
   $('#teamList').innerHTML = d.team.length ? Object.keys(groups).map(k => `<p class="tdgrp">${esc(k)}（${groups[k].length}）</p><ul class="tdl">${groups[k].map(t => todoItem(t, false)).join('')}</ul>`).join('') : '<p class="sub">目前沒有未完成的待辦 🎉</p>';
 }
 $('#p-t').addEventListener('click', async e => {
+  if (e.target.closest('[data-kpiclear]')) { dKpiOn = ''; renderTodos(); return; }
   const by = e.target.closest('.tdby button');
   if (by) { teamBy = by.dataset.by; document.querySelectorAll('.tdby button').forEach(b => b.setAttribute('aria-pressed', b === by)); renderTodos(); return; }
   const un = e.target.closest('[data-undo]');
@@ -769,7 +791,7 @@ $('#p-t').addEventListener('click', async e => {
       const back = Object.assign({}, t, { doneAt: '' });
       if (t.owner || !t.dept) { back.status = t.owner ? '待辦' : '未定'; todoData.mine.unshift(back); }
       else { back.status = '部門待認領'; (todoData.pool = todoData.pool || []).unshift(back); }
-      if (todoData.team && (todoData.scope === 'all' || todoData.scope === 'assigned')) todoData.team.unshift(back);
+      if (todoData.team && isTeamScope(todoData.scope)) todoData.team.unshift(back);
     }
     renderTodos(); toast('已復原 ↩');
     send({ action: 'todo_undo', id }, before);
