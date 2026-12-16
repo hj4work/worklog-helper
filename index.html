@@ -635,14 +635,41 @@ const DEMO_TODOS = (() => {
   const kbWeek = [{ id: 'k1', title: '計程車收據沒有統編怎麼辦', category: '問題排除', author: '小莊', created: iso(-1) }, { id: 'k2', title: '喬伊牙醫：圖片只用插畫', category: '客戶與廠商', author: '雅婷', created: iso(-2) }];
   return { ok: true, mine, pool, team, people, groups, workload, kbWeek, scope: 'all', counts: { overdue: 1, today: 2, week: 4, unclear: 1, unclaimed: 2, total: 7, doneWeek: 13 } };
 })();
-async function loadTodos() {
+async function loadTodos(quiet) {
   todoLoaded = true;
-  $('#todoMine').innerHTML = '<li class="sub">讀取中…</li>';
+  if (!quiet) $('#todoMine').innerHTML = '<li class="sub">讀取中…</li>';
   try {
-    todoData = live ? await api({ action: 'todos' }) : DEMO_TODOS;
-    if (!todoData.ok) throw new Error(todoData.error || '讀取失敗');
-    renderTodos();
-  } catch (e) { todoLoaded = false; $('#todoMine').innerHTML = '<li class="err">' + esc(e.message) + '</li>'; }
+    const d = live ? await api({ action: 'todos' }) : DEMO_TODOS;
+    if (!d.ok) throw new Error(d.error || '讀取失敗');
+    if (quiet && pending > 0) return; // 還有動作在送，等最後一個送完再同步
+    todoData = d; renderTodos();
+  } catch (e) { if (quiet) return; todoLoaded = false; $('#todoMine').innerHTML = '<li class="err">' + esc(e.message) + '</li>'; }
+}
+// 按鈕先在畫面上生效，背景再送到伺服器；失敗就把畫面改回來
+let pending = 0, syncTimer = 0;
+function snapshot() { return JSON.parse(JSON.stringify(todoData)); }
+function send(body, before, okMsg) {
+  if (!live) { if (okMsg) toast(okMsg); return; }
+  pending++;
+  api(body).then(r => {
+    if (!r.ok) throw new Error(r.error || '失敗');
+    if (r.taken) toast('這件已經有人認領了，謝謝你 🙏');
+    else if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
+  }).catch(err => {
+    todoData = before; renderTodos(); toast('沒有成功，已改回原本的狀態：' + err.message);
+  }).finally(() => {
+    pending--;
+    clearTimeout(syncTimer);
+    if (!pending) syncTimer = setTimeout(() => loadTodos(true), 1500); // 全部送完後安靜同步一次
+  });
+}
+function pull(list, id) { const t = (todoData[list] || []).find(x => x.id === id); todoData[list] = (todoData[list] || []).filter(x => x.id !== id); return t; }
+function badgeFor(due) {
+  if (!due) return { icon: '⚪', label: '沒有期限' };
+  const d = Math.round((new Date(due + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 864e5);
+  if (d < 0) return { icon: '🟠', label: '逾期 ' + (-d) + ' 天' };
+  if (d === 0) return { icon: '🔴', label: '今天到期' };
+  return { icon: d <= 3 ? '🟡' : '⚪', label: d + ' 天後' };
 }
 const TD_COL = { '🟠': '#ff8a5c', '🔴': '#ff6b6b', '🟡': '#ffd166', '⏳': '#ffd166', '❔': '#8b93a7', '⚪': '#a5b0ff', '🙋': '#74c0fc', '🔺': '#ff6b6b' }; // 深色背景用的亮色
 function todoItem(t, mine) {
@@ -736,51 +763,44 @@ $('#p-t').addEventListener('click', async e => {
   if (by) { teamBy = by.dataset.by; document.querySelectorAll('.tdby button').forEach(b => b.setAttribute('aria-pressed', b === by)); renderTodos(); return; }
   const un = e.target.closest('[data-undo]');
   if (un) {
-    un.disabled = true; un.textContent = '…';
-    try {
-      const r = live ? await api({ action: 'todo_undo', id: un.dataset.undo }) : { ok: true };
-      if (!r.ok) throw new Error(r.error || '失敗');
-      if (live) await loadTodos();
-      else { const t = todoData.done.find(x => x.id === un.dataset.undo); todoData.done = todoData.done.filter(x => x !== t); todoData.mine.unshift(t); renderTodos(); }
-      toast('已復原 ↩');
-    } catch (err) { un.disabled = false; un.textContent = '復原'; toast(err.message); }
+    const id = un.dataset.undo, before = snapshot();
+    const t = pull('done', id);
+    if (t) {
+      const back = Object.assign({}, t, { doneAt: '' });
+      if (t.owner || !t.dept) { back.status = t.owner ? '待辦' : '未定'; todoData.mine.unshift(back); }
+      else { back.status = '部門待認領'; (todoData.pool = todoData.pool || []).unshift(back); }
+      if (todoData.team && (todoData.scope === 'all' || todoData.scope === 'assigned')) todoData.team.unshift(back);
+    }
+    renderTodos(); toast('已復原 ↩');
+    send({ action: 'todo_undo', id }, before);
     return;
   }
   const cl = e.target.closest('[data-claim]');
   if (cl) {
-    cl.disabled = true; cl.textContent = '…';
-    try {
-      const r = live ? await api({ action: 'todo_claim', id: cl.dataset.claim }) : { ok: true };
-      if (!r.ok) throw new Error(r.error || '失敗');
-      if (r.taken) toast('這件已經有人認領了，謝謝你 🙏');
-      await loadTodos();
-    } catch (err) { cl.disabled = false; cl.textContent = '我來'; toast(err.message); }
+    const id = cl.dataset.claim, before = snapshot();
+    const t = pull('pool', id);
+    if (t) { t.status = '待辦'; t.owner = '你'; todoData.mine.unshift(t); }
+    renderTodos();
+    send({ action: 'todo_claim', id }, before, '認領好了 ✓ 已放進你的任務');
     return;
   }
-  const b = e.target.closest('.tdbtn'); if (!b) return;
-  b.disabled = true; b.textContent = '…';
-  try {
-    const r = live ? await api({ action: 'todo_done', id: b.dataset.id }) : { ok: true };
-    if (!r.ok) throw new Error(r.error || '失敗');
-    const fin = todoData.mine.find(t => t.id === b.dataset.id);
-    todoData.mine = todoData.mine.filter(t => t.id !== b.dataset.id);
-    todoData.team = todoData.team.filter(t => t.id !== b.dataset.id);
-    if (fin) todoData.done = [Object.assign({}, fin, { canEdit: true, doneAt: todayStr() })].concat(todoData.done || []);
-    renderTodos();
-    toast('已完成 ✓ 按錯了可以到「本週完成」按「復原」。');
-  } catch (err) { b.disabled = false; b.textContent = '完成'; toast(err.message); }
+  const b = e.target.closest('.tdbtn'); if (!b || !b.dataset.id) return;
+  const id = b.dataset.id, before = snapshot();
+  const fin = pull('mine', id) || (todoData.team || []).find(t => t.id === id);
+  todoData.team = (todoData.team || []).filter(t => t.id !== id);
+  if (fin) todoData.done = [Object.assign({}, fin, { canEdit: true, doneAt: todayStr() })].concat(todoData.done || []);
+  renderTodos();
+  toast('已完成 ✓ 按錯了可以到「本週完成」按「復原」。');
+  send({ action: 'todo_done', id }, before);
 });
 
 $('#p-t').addEventListener('change', async e => {
   const di = e.target.closest('[data-due]');
   if (di && di.value) {
-    di.disabled = true;
-    try {
-      const r = live ? await api({ action: 'todo_due', id: di.dataset.due, date: di.value }) : { ok: true };
-      if (!r.ok) throw new Error(r.error || '失敗');
-      toast('期限改好了 ✓' + (r.note ? '（' + r.note + '）' : ''));
-      if (live) await loadTodos(); else di.disabled = false;
-    } catch (err) { di.disabled = false; toast(err.message); }
+    const id = di.dataset.due, date = di.value, before = snapshot();
+    ['mine', 'team', 'pool'].forEach(k => (todoData[k] || []).forEach(t => { if (t.id === id) { t.due = date; t.badge = badgeFor(date); } }));
+    renderTodos();
+    send({ action: 'todo_due', id, date }, before, r => '期限改好了 ✓' + (r.note ? '（' + r.note + '）' : ''));
     return;
   }
   const sel = e.target.closest('[data-assign]'); if (!sel || !sel.value) return;
