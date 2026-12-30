@@ -2428,7 +2428,8 @@ function login(){ // 所有連線共用同一次登入；失敗的話，按「�
  })().catch(e=>{loginTask=null;throw loginError('無法連上 LINE 登入（'+(e.message||e)+'）')});
 }
 /** LINE 的登入憑證過期（頁面開超過半天、瀏覽器留著舊登入）：自動重新登入一次；還是不行就顯示原因 */
-async function relogin(reason){
+let reloginTask=null; // 積分和任務會同時發現登入過期，共用同一次重新登入
+const relogin=reason=>reloginTask||=(async()=>{
  let tried=false,inApp=false;
  try{tried=sessionStorage.getItem('wl_relogin')==='1';sessionStorage.setItem('wl_relogin','1')}catch(e){}
  try{inApp=liff.isInClient()}catch(e){}
@@ -2436,7 +2437,7 @@ async function relogin(reason){
  try{liff.logout()}catch(e){}
  liff.login({redirectUri:thisPage()});
  await leaving();
-}
+})();
 async function liveAPI(body){
  await login();
  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),body.action==='spin'?90000:45000);
