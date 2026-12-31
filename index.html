@@ -76,7 +76,7 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:28px;line-height:1.35;letter-sp
 .pooljump .wi:last-child{width:15px}
 #numbers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:18px;scroll-margin-top:14px}
 #numbers button{position:relative;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 15px;color:var(--mute);--t:var(--lav)}
-#numbers [data-kind=late]{--t:#ff8f83}#numbers [data-kind=now]{--t:#ffd07c}#numbers [data-kind=soon]{--t:#6edcbe}#numbers [data-kind=none]{--t:#b5bed9}
+#numbers [data-kind=late]{--t:#ff8f83}#numbers [data-kind=now]{--t:#ffd07c}#numbers [data-kind=later]{--t:#83dfc7}#numbers [data-kind=none]{--t:#b5bed9}
 #numbers button:hover{border-color:var(--t)}
 #numbers button[aria-pressed=true]{border-color:var(--t);color:var(--ink);background:linear-gradient(130deg,color-mix(in srgb,var(--t) 17%,#141525),#1d2133);box-shadow:0 0 0 1px color-mix(in srgb,var(--t) 9%,transparent)}
 #numbers button[aria-pressed=true]:after{content:'';position:absolute;bottom:17px;right:14px;width:6px;height:6px;background:var(--t);border-radius:50%}
@@ -92,9 +92,6 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:28px;line-height:1.35;letter-sp
 #filter[aria-expanded=true],#filter:has(b:not([hidden])){border-color:var(--lav);color:#bcc4ff}
 .sort{position:relative;cursor:pointer}.sort select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .sort:focus-within{outline:2px solid var(--lav)}
-#filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:14px}
-#filters label{min-width:0;font-size:13px;color:var(--mute)}
-#filters select{display:block;width:100%;margin-top:5px;font-size:14px;color:var(--ink);min-height:42px}
 #chips{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:13px;color:var(--mute);padding-bottom:12px}
 #chips button{color:#b7c1ff;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;background:#292e47;min-height:30px}
 #chips button:last-child{margin-left:auto;background:none}#chips .wi{width:14px}
@@ -162,8 +159,7 @@ h1{font-size:23px}.titleline{margin-bottom:14px}.headline span{display:none}.syn
 .scopeline{margin-bottom:12px;gap:5px}.pooljump{font-size:13px;gap:3px}.pooljump .wi{width:16px}
 #numbers{gap:5px;margin-bottom:14px}#numbers button{border-radius:11px;padding:10px 0;align-items:center;gap:4px}#numbers b{font-size:23px}#numbers button span{font-size:12px}#numbers button[aria-pressed=true]:after,#numbers .wi{display:none}
 .todo-panel{padding:0 13px 6px;border-radius:15px}.w-toolbar{gap:7px;padding:13px 0 10px}.query input{padding-left:33px;height:44px;font-size:16px}.query input::placeholder{font-size:13px}.query .wi{width:16px;left:10px}
-#filter,.sort{height:44px;padding:0 10px;gap:4px;font-size:13px}#filter span{display:none}.sort select,#filters select{font-size:16px}
-#filters{grid-template-columns:1fr 1fr}
+#filter,.sort{height:44px;padding:0 10px;gap:4px;font-size:13px}#filter span{display:none}.sort select{font-size:16px}
 .w-row{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 7px;padding:13px 0 9px}.w-name{grid-column:1;align-self:end}.w-name b{font-size:15px}.w-name small{font-size:12px;margin-top:3px}.rowact{grid-column:2;grid-row:1/3}.w-action,.primary{min-height:44px;min-width:70px;padding:0 10px}.w-action .wi{width:16px}.due{min-height:34px;font-size:13px;grid-column:1;grid-row:2;padding:0}.group-label{margin-top:5px}#support{grid-template-columns:minmax(0,1fr)}dialog{padding:17px}
 }
 @media(max-width:405px){#mainnav button:first-child{flex:1.26}.headtools{gap:7px}.pooljump .wi:first-child{display:none}.sort{padding:0 7px}#scopes button{padding:0 8px}#scopes .wi{display:none}.query input{padding-right:4px}}
@@ -178,7 +174,7 @@ h1{font-size:23px}.titleline{margin-bottom:14px}.headline span{display:none}.syn
 #support .sb-task .rowerror{font-size:13px}
 #filter:not(:has(#f-n[hidden])){border-color:var(--lav)}
 @media(max-width:930px){.quickchart{display:flex}.pooljump .wi:last-child{display:none}}
-@media(max-width:620px){.jumps{gap:12px}.quickchart{font-size:13px;gap:4px}.quickchart .wi{width:15px}#filter{min-width:42px}.pooljump .wi{display:none}#scopes button{min-height:40px}.query input::placeholder{font-size:13px}.query input{padding-right:0}#filters label{font-size:14px}.due{min-height:38px}.apphead{position:relative}}
+@media(max-width:620px){.jumps{gap:12px}.quickchart{font-size:13px;gap:4px}.quickchart .wi{width:15px}#filter{min-width:42px}.pooljump .wi{display:none}#scopes button{min-height:40px}.query input::placeholder{font-size:13px}.query input{padding-right:0}.due{min-height:38px}.apphead{position:relative}}
 @media(max-width:374px){.jumps{gap:8px}.quickchart .wi{display:none}.quickchart,.pooljump{font-size:12px}.query input::placeholder{font-size:12px}}
 /* ==================== 積分、知識庫 ==================== */
 :is(#p-m,#p-k){--xp-bg:#161925;--xp-line:#2a2f44;--xp-sub:#a6adc6;--xp-lav:#b0bbff;--xp-mint:#5ee6b0;--xp-gold:#ffd166;color:#f3f4fa;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -311,17 +307,7 @@ h1{font-size:23px}.titleline{margin-bottom:14px}.headline span{display:none}.syn
 #support summary>.wi{color:var(--mute);transition:transform .2s}
 #support details[open] summary>.wi{transform:rotate(180deg)}
 #support .sb-list{border-top:1px solid var(--line);padding-bottom:5px}
-#support .sb-sum{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(18px,2vw,30px);margin:18px 0 16px}
-#support .sb-ring{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:100px;height:100px;line-height:1.3}
-#support .sb-ring b{font-size:22px;letter-spacing:-.03em}
-#support .sb-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#303650;stroke-width:9px;transform:rotate(-90deg)}
-#support .sb-ring circle+circle{stroke:var(--mint);stroke-linecap:round}
-#support .sb-count>*{display:flex;width:100%;align-items:center;gap:7px;min-height:32px;color:#c5cbe0;font-size:13px;padding:0}
-#support .sb-count b{margin-left:auto;font-size:16px;color:var(--ink)}
-#support .sb-count i,.sb-key i{width:8px;height:8px;border-radius:3px;display:inline-block;background:var(--mint)}
-#support .sb-count>:nth-child(2) i{background:#878aff}
-#support .sb-count>:nth-child(3) i{background:var(--gold)}
-#support .sb-count .wi{width:14px;color:var(--gold)}
+.sb-key i{width:8px;height:8px;border-radius:3px;display:inline-block;background:var(--mint)}
 #support .sb-chart{width:100%;justify-content:center;min-height:40px;background:#252a45;border:1px solid #373e62;border-radius:10px;color:#c0caff;font-size:14px;font-weight:650}
 #support .sb-chart .wi{width:15px}
 #support .sb-chart:hover{background:#30365b}
@@ -336,7 +322,7 @@ h1{font-size:23px}.titleline{margin-bottom:14px}.headline span{display:none}.syn
 #support .sb-case em{font-style:normal;color:#ff9b86}
 #support .sb-case>i,#support .sb-case>i i{height:5px;background:#333951;border-radius:5px;display:block;margin-top:8px}
 #support .sb-case>i i{background:var(--mint);margin:0}
-#support :is(.sb-name,.sb-case,.sb-count button):hover{color:var(--lav)}
+#support :is(.sb-name,.sb-case):hover{color:var(--lav)}
 #support .sb-case:disabled{opacity:1;cursor:default}
 #sb-gantt{--sb-label:215px;font-size:13px;color:var(--ink)}
 .sb-ghead,.sb-key,.sb-ghead>div,.sb-days,.sb-gr{display:flex;align-items:center}
@@ -367,7 +353,7 @@ h1{font-size:23px}.titleline{margin-bottom:14px}.headline span{display:none}.syn
 .sb-lane::after{content:'';position:absolute;top:0;bottom:0;width:2px;background:#ffd166aa;left:var(--sb-cursor)}
 .sb-lane i{height:10px;top:50%;transform:translateY(-50%);border-radius:6px;position:absolute}
 @media(max-width:640px){#sb-gantt{--sb-label:128px}.sb-label,.sb-group strong{padding:8px}.sb-key{gap:4px}.sb-key i:not(:first-child){margin-left:1px}}
-@media(pointer:coarse){#support .sb-chart,.sb-ghead button,#support .sb-count button{min-height:44px}}
+@media(pointer:coarse){#support .sb-chart,.sb-ghead button{min-height:44px}}
 /* ==================== 扭蛋機 ==================== */
 .g-layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(360px,1fr);gap:22px;align-items:stretch}
 #stage{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;isolation:isolate;overflow:hidden;min-height:510px;background:radial-gradient(ellipse 56% 45% at 50% 86%,#3484a83b,transparent 86%),radial-gradient(ellipse 58% 65% at 50% 37%,#286585a1,#16314596 54%,transparent 100%),#0a1420;border-color:#324a5b;padding:15px 0 44px}
@@ -612,7 +598,7 @@ input,select,.options button{background:#10171e;border-color:#354651;border-radi
 input::placeholder{color:#97a9b7}
 .w-toolbar{padding:16px 0 13px}
 .query .wi{color:var(--mute)}
-.w-small,.w-action,.primary,.assign select,.query input,#filters select,.tf-link,#tasksRows .due{min-height:44px}
+.w-small,.w-action,.primary,.assign select,.query input,.tf-link,#tasksRows .due{min-height:44px}
 .query input{height:44px}
 .w-small,.assign select,.options button{background:#1e2a33;border:1px solid #3b4b57;border-radius:4px;color:#d6e5ec}
 #filter[aria-expanded=true],#filter:has(b:not([hidden])){color:var(--ice);background:#213841}
@@ -639,14 +625,6 @@ input::placeholder{color:#97a9b7}
 #sheetHead h2,#support .sb-head b,#p-m h2,.companyCard strong{font:400 19px/1.35 var(--pixel);letter-spacing:.017em}
 #sheetHead h2{font-size:23px}
 #support .sb-head small{color:#bee5ed;background:#263842;border-radius:3px}
-#support .sb-count>*{color:#c1d0d8;min-height:34px}
-#support .sb-count button{min-height:44px}
-#support .sb-count b{font:400 13px/1.5 var(--digits)}
-#support .sb-count i{border-radius:0}
-#support .sb-count>:nth-child(2) i{background:#87d4ec}
-#support .sb-ring svg{stroke:#34444d}
-#support .sb-ring b{font:400 15px/1.5 var(--digits);letter-spacing:0}
-#support .sb-ring circle+circle{stroke-linecap:butt}
 #support .sb-chart,#support .sb-chart:hover{color:#c2eaf2;background:#20323b;border:1px solid #3a5461;min-height:44px;border-radius:4px}
 #support .sb-chart:hover{border-color:#94d2e4}
 #support .sb-case>i,#support .sb-case>i i{border-radius:0;background:#32414b}
@@ -810,6 +788,82 @@ dialog{border-radius:10px;background:#151e26;box-shadow:0 15px 68px #000a;border
  #tasksRows .rowerror span{flex:1 0 100%}
  #tasksRows .rowerror button{flex:1}
 }
+/* 任務清單、篩選面板與本週完成紀錄 */
+#numbers [data-kind=all]{background:#1c2b36}
+#numbers [data-kind=all][aria-pressed=true]{background:#243844}
+.group-label small{font:400 11px/1.3 var(--digits);opacity:.95}
+#filterForm .picklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+#filterForm .picklist label{min-width:0;color:#bcd0dd;font-size:14px}
+#filterForm .picklist label:first-child,#filterForm .picklist label:has([data-choose=group]),#filterForm .picklist label:last-child:nth-child(odd){grid-column:1/-1}
+#filterForm .ffQuery{overflow-wrap:anywhere}
+#filterForm select{display:block;min-height:46px;width:100%;margin-top:5px;font-size:16px;color:var(--ink)}
+#filterForm .ffFooter{margin-top:18px;display:grid;grid-template-columns:1fr 1.7fr;gap:10px;padding:10px 0 0;border-top:1px solid var(--line);position:sticky;bottom:0;background:#151e26}
+#ffShow{min-height:48px;font-size:17px}
+.ffQuery{font-size:14px;color:var(--ice);margin-bottom:10px}
+#support #weekBox{padding:15px 17px}
+.wk-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:16px 0 12px;gap:0}
+.wk-totals>*{min-height:54px;border-left:1px solid #33454f}
+.wk-totals>:first-child{border:0}
+.wk-totals span{display:flex;justify-content:center;align-items:center;font-size:13px;line-height:1.4;color:#c2d1db;gap:2px}
+.wk-totals span svg.wi{height:13px;width:13px}
+.wk-totals b{display:block;margin-top:7px;font:400 18px/1.3 var(--digits);color:var(--ice)}
+.wk-totals>:first-child b{color:var(--mint)}.wk-totals>:last-child b{color:var(--gold)}
+.wk-totals button:hover span{color:var(--ice)}
+.wk-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:0 0 14px;padding:11px 8px 7px;background:#10171f;border-radius:5px}
+.wk-week>div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wk-week span{min-height:15px;font-size:12px;line-height:15px;color:#c2d2dc}
+.wk-week>div>i{width:55%;height:31px;background:#23313e;display:flex;align-items:flex-end}
+.wk-week i i{display:block;width:100%;background:#8ce3bb}
+.wk-week>div.next>i{background:repeating-linear-gradient(135deg,#263541 0 2px,#17212d 2px 5px)}
+#support .wk-week .now small,.wk-week .now span{color:var(--gold);font-weight:700}
+.wk-mini{display:none}
+#sb-grid.fit-week{min-width:0}
+#sb-grid.fit-week .sb-group strong{width:100%}
+#sb-grid .sb-axis,#sb-grid .sb-axis .sb-label,#sb-grid .sb-group,#sb-grid .sb-group strong{background:#20303a;color:#d6e9ee}
+#sb-grid .going .sb-lane i,.sb-key i:first-child{background:#76cadb}
+.sb-ghead>div{background:#10171e;border-radius:4px}
+.sb-ghead button{border-radius:3px;min-height:44px}
+.sb-ghead button[aria-pressed=true]{background:#274451;color:var(--ice)}
+#sb-grid .sb-day.sb-today{background:#433628;color:#ffdf91}
+@media(max-width:930px){
+ .wk-mini{display:block;margin:8px 0 16px}
+ #sb-grid.fit-week .sb-month{display:none}
+}
+@media(max-width:620px){
+ .topbar{padding-top:6px;row-gap:1px}
+ .emblem{padding:7px 5px 9px}.emblem span{width:29px}
+ #mainnav{height:46px}
+ .mainarea{padding-top:9px}
+ .city{min-height:80px;margin-bottom:9px}
+ .city-label{padding-top:5px}
+ .city-heading h1{font-size:24px}
+ .city-heading{gap:0}
+ .buddy{width:50px}
+ .city .sky{width:712px;left:57%}
+ .player-line b{font-size:9px}
+ .player-inner{padding:3px 5px 2px}
+ #scopes{padding:1px}.scopeline{margin-bottom:7px}
+ #numbers button{gap:5px;padding-block:8px 9px}
+ #numbers{margin-bottom:9px}
+ .w-toolbar{padding:10px 0 8px}
+ #tasksRows .w-row{padding:8px 0;row-gap:3px}
+ #tasksRows .w-name small{margin-top:2px;color:#b9c9d2}
+ #tasksRows .w-name b{line-height:1.32}
+ .group-label{margin-top:4px}
+ #sheet:has(#filterForm){margin:auto 0 0;width:100%;max-width:none;border-radius:16px 16px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 18px);background:#151e26}
+ #sheet:has(#filterForm) #sheetHead{margin-bottom:13px;padding-bottom:6px}
+ #sheet.wide:has(#sb-gantt){width:calc(100vw - 10px);max-width:100%;padding:12px 10px}
+ #sb-gantt{--sb-label:36%}
+ #sb-grid:not(.fit-week){--sb-label:108px}
+ #sb-grid .sb-day{font-size:12px;flex:1 1 0;min-width:0}
+ #sb-grid .sb-label{padding:8px 6px}
+ #sb-grid .sb-gr{font-size:13px}
+ #sb-grid .sb-lane{min-width:0}
+ .sb-key{padding:10px 0 12px}
+ .sb-ghead button{padding-inline:10px}
+ #sb-scroll{max-height:44dvh}
+}
+@media(max-width:360px){.city .sky{width:630px;left:56%}.wk-totals span{font-size:12px}.headtools .preview-flag{font-size:11px}.sb-ghead button{padding-inline:8px}#sb-span{font-size:12px}#ffShow{font-size:15px}}
 </style>
 </head>
 <body>
@@ -874,10 +928,9 @@ dialog{border-radius:10px;background:#151e26;box-shadow:0 15px 68px #000a;border
     <div class="panel todo-panel">
      <div class="w-toolbar">
       <div class="query"><i data-i="search"></i><input type="search" id="query" aria-label="搜尋任務、案件、負責人" placeholder="搜尋任務或案件" maxlength="120" autocomplete="off"></div>
-      <button class="w-small" id="filter" aria-label="篩選" aria-expanded="false" aria-controls="filters"><i data-i="filter"></i><span>篩選</span><b id="f-n" hidden></b></button>
+      <button class="w-small" id="filter" aria-label="篩選" aria-expanded="false" aria-haspopup="dialog" aria-controls="sheet"><i data-i="filter"></i><span>篩選</span><b id="f-n" hidden></b></button>
       <label class="w-small sort"><i data-i="sort"></i><span id="sortname">依期限</span><select id="sort" aria-label="排列方式"><option value="due">依期限</option><option value="old">最早建立</option><option value="new">最新建立</option><option value="group">依案件</option><option value="owner">依負責人</option></select></label>
      </div>
-     <div id="filters" hidden></div>
      <div id="chips" hidden></div>
      <div id="tasksRows" aria-live="polite"></div>
     </div>
@@ -1689,7 +1742,7 @@ function begin(){
 }
 ;
 /* ==================== 我的任務：清單、篩選、儲存狀態、移轉 ==================== */
-let todos=null,readTime=0,reading=false,quietRead=false,scope='mine',readNo=0,revision=0,readAt='',syncTimer,filterOpen=false;
+let todos=null,readTime=0,reading=false,quietRead=false,scope='mine',readNo=0,revision=0,readAt='',syncTimer;
 const pending=new Map(),errors=new Map();
 // 僅保留本頁的交接文字，不保存接手人，也不寫入瀏覽器儲存空間。
 const transferDrafts=new Map();
@@ -1713,11 +1766,19 @@ const transferCurrent=(t,record)=>canTransfer(t)&&t.transferVersion===record.ver
 const isHelp=t=>(t.basis||'').split('｜').some(s=>/需要協助/.test(s)&&!/ 移轉 .+→/.test(s)); // 交接說明裡寫到「需要協助」不算
 const uniq=a=>Array.from(new Map(a.map(t=>[t.id,t])).values());
 const findTask=id=>[...todos.mine,...todos.pool,...todos.team,...todos.done,...todos.recentDone].find(t=>t.id===id);
-const completeList=()=>scope==='mine'?todos.done:uniq([...todos.recentDone,...todos.done]).filter(t=>t.doneAt?.slice(0,10)>=monday());
+const completedDay=t=>String(t.doneAt||'').slice(0,10);
+function completeList(start=monday(),today=localDay()){
+ const records=scope==='mine'?todos.done:[...todos.recentDone,...todos.done];
+ return uniq(records).filter(t=>{
+  const d=completedDay(t);
+  return d>=start&&d<=today;
+ });
+}
 const fields=[['dept','部門'],['owner','負責人'],['group','案件'],['state','狀態']];
 const getVal=(t,f)=>f==='state'?noname(t)?owner(t):isHelp(t)?'需要協助':'待辦':f==='owner'?owner(t):t[f]||'';
 const matches=(t,p)=>fields.every(([f])=>!p[f]||getVal(t,f)===p[f])&&(!p.q.trim()||[t.title,t.group,t.owner,t.dept,t.assigner].join(' ').toLowerCase().includes(p.q.trim().toLowerCase()));
-const kinds=[['all','未完成','all'],['late','逾期','late'],['now','今天到期','today'],['soon','7 天內','clock'],['none','未設期限','none']];
+const kinds=[['all','未完成','all'],['late','逾期','late'],['now','今天','today'],['later','明天起','clock'],['none','未設期限','none']];
+const dueLabels={all:'全部未完成',late:'已逾期',now:'今天到期',later:'明天及以後',none:'未設期限',soon:'7 天內（含今天）'};
 function status(t,today=localDay()){return !t.due?'none':t.due<today?'late':t.due===today?'now':'later'}
 function fits(t,k,today){return k==='all'||(k==='soon'?t.due>=today&&t.due<=plusDay(today,6):k===status(t,today))}
 function compare(a,b,order){
@@ -1851,22 +1912,29 @@ function renderTasks(){
  $('#scopes').innerHTML=pair.map(([s,label])=>'<button data-scope="'+s+'" aria-pressed="'+(s===scope)+'">'+ico(s)+esc(label)+' <b>'+todos[s].length+'</b></button>').join('');
  $('#toPool').hidden=!todos.pool.length;$('#toPool').innerHTML=ico('hand')+'待認領 '+todos.pool.length+ico('right');
  if($('#query').value!==p.q)$('#query').value=p.q;$('#sort').value=p.sort;$('#sortname').textContent=$('#sort').selectedOptions[0].textContent;
- $('#filters').hidden=!filterOpen;$('#filter').setAttribute('aria-expanded',filterOpen);
- $('#filters').innerHTML=fields.map(([key,label])=>{
-  let options=[...new Set([...a.map(t=>getVal(t,key)),p[key]].filter(Boolean))].sort();
-  return '<label>'+label+'<select data-field="'+key+'"><option value="">全部</option>'+options.map(v=>'<option '+(p[key]===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
- }).join('');
- const num=fields.filter(([f])=>p[f]).length;
+ const num=fields.filter(([f])=>p[f]).length+Number(p.kind==='soon');
  $('#f-n').hidden=!num;$('#f-n').textContent=num;
  const filtered=a.filter(t=>matches(t,p)),visible=filtered.filter(t=>fits(t,p.kind,today)).sort((a,b)=>compare(a,b,p.sort));
- $('#numbers').innerHTML=kinds.map(([k,name,icon])=>'<button data-kind="'+k+'" aria-pressed="'+(p.kind===k)+'"><span>'+ico(icon)+name+'</span><b>'+filtered.filter(t=>fits(t,k,today)).length+'</b></button>').join('');
+ const counts={all:filtered.length,late:0,now:0,later:0,none:0};
+ for(const task of filtered)counts[status(task,today)]++;
+ $('#numbers').innerHTML=kinds.map(([k,name,icon])=>'<button data-kind="'+k+'" aria-pressed="'+(p.kind===k)+'"><span>'+ico(icon)+name+'</span><b>'+counts[k]+'</b></button>').join('');
  const filteredNow=num||p.q.trim()||p.kind!=='all';
  $('#chips').hidden=!filteredNow;
- $('#chips').innerHTML='<span>'+visible.length+' 件符合</span>'+fields.filter(([f])=>p[f]).map(([f])=>'<button data-drop="'+f+'">'+esc(p[f])+ico('x')+'</button>').join('')+'<button data-action="clear">清除篩選</button>';
- const rows=[];let prev='';
+ const chips=fields.filter(([f])=>p[f]).map(([f])=>'<button data-drop="'+f+'">'+esc(p[f])+ico('x')+'</button>');
+ if(p.kind==='soon')chips.unshift('<button data-drop="kind">'+dueLabels.soon+ico('x')+'</button>');
+ $('#chips').innerHTML='<span>'+visible.length+' 件符合</span>'+chips.join('')+'<button data-action="clear">清除篩選</button>';
+ const rows=[],shownByDay={};let prev='';
+ if(p.sort==='due')for(const t of visible){
+  const key=status(t,today);
+  shownByDay[key]=(shownByDay[key]||0)+1;
+ }
  for(const t of visible){
-  let group=p.sort==='due'?({late:'已逾期',now:'今天到期',later:'接下來的期限',none:'未設期限'})[status(t,today)]:['group','owner'].includes(p.sort)?(getVal(t,p.sort)||'未分類'):'';
-  if(group&&prev!==group){rows.push('<h3 class="group-label '+(p.sort==='due'?status(t,today):'')+'">'+esc(group)+'</h3>');prev=group}
+  const key=p.sort==='due'?status(t,today):'';
+  const group=key?dueLabels[key]:['group','owner'].includes(p.sort)?(getVal(t,p.sort)||'未分類'):'';
+  if(group&&prev!==group){
+   rows.push('<h3 class="group-label '+key+'">'+esc(group)+(key?'<small>'+shownByDay[key]+'</small>':'')+'</h3>');
+   prev=group;
+  }
   rows.push(taskRow(t));
  }
  $('#tasksRows').innerHTML=rows.join('')||'<div class="emptybox">'+ico(filteredNow?'search':'circle')+'<b>'+(filteredNow?'沒有符合條件的任務':'目前沒有未完成的任務')+'</b>'+(filteredNow?'<button class="subtle" data-action="clear">顯示全部</button>':'')+'</div>';
@@ -1901,25 +1969,52 @@ function taskAction(t,small=false){
 function taskRow(t){
  const p=pref(),id=esc(t.id),k=status(t),canEdit=!noname(t)&&(mine(t)||t.canEdit),active=canEdit&&!pending.has(t.id)&&!errors.has(t.id);
  const meta=[t.group,scope==='team'?'負責 '+owner(t):t.assigner?'交辦 '+t.assigner:''].filter(Boolean).map(esc).join('<span class="sep">·</span>');
- const due=k==='none'?(canEdit?'設定期限':'未設期限'):(p.sort!=='due'&&k==='late'?'逾期 ':p.sort!=='due'&&k==='now'?'今天 ':'')+md(t.due);
+ const due=k==='none'?(canEdit?'設定期限':'未設期限'):(p.sort!=='due'&&k==='late'?'逾期 ':k==='now'?'今天 ':'')+md(t.due);
  const tag=active?'button':'span';
  return '<article class="w-row '+k+'"><button class="w-name" data-item="'+id+'"><b>'+esc(t.title)+'</b><small>'+meta+(isHelp(t)?'<em>需協助</em>':'')+'</small></button><'+tag+' class="due" '+(active?'data-date="'+id+'" aria-label="'+esc(t.title)+'，'+due+'，編輯期限"':'')+'>'+ico('calendar')+due+'</'+tag+'><div class="rowact">'+transferButton(t)+taskAction(t)+'</div>'+errorBlock(t.id)+'</article>';
 }
 function resetFilters(){
  const p=pref();Object.assign(p,clean(),{sort:p.sort});renderTasks()
 }
-$('#filter').onclick=()=>{filterOpen=!filterOpen;renderTasks()};
+$('#filter').onclick=()=>{
+ const draft={...pref()}, current=items(),today=localDay();
+ const dates=Object.entries(dueLabels);
+ const select=(key,label,opts)=>'<label>'+label+'<select data-choose="'+key+'">'+opts.map(([v,l])=>'<option value="'+esc(v)+'"'+(draft[key]===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>';
+ const showOwner=scope==='team'||draft.owner||new Set(current.map(owner)).size>1;
+ const memberFields=showOwner?fields:[['dept','部門'],['state','狀態'],['group','案件']];
+ const renderFields=()=>memberFields.map(([k,label])=>{
+   const choices=Array.from(new Set([...current.map(t=>getVal(t,k)),draft[k]].filter(Boolean))).sort().map(v=>[v,v]);
+   return select(k,label,[['','全部'],...choices]);
+ }).join('');
+ openSheet('篩選任務','<section id="filterForm"><div class="ffQuery" hidden></div><div class="picklist">'+select('kind','到期時間',dates)+renderFields()+'</div><div class="ffFooter"><button type="button" class="w-small" id="ffReset">清除全部</button><button type="button" class="primary" id="ffShow" aria-live="polite"></button></div></section>');
+ const form=$('#filterForm'), countBtn=$('#ffShow'), query=form.querySelector('.ffQuery');
+ const update=()=>{
+  const count=items().filter(t=>matches(t,draft)&&fits(t,draft.kind,today)).length;
+  query.hidden=!draft.q.trim();
+  query.textContent='搜尋「'+draft.q.trim()+'」';
+  countBtn.textContent='顯示 '+count+' 件任務';
+ };
+ $('#filter').setAttribute('aria-expanded','true');
+ form.onchange=e=>{if(e.target.dataset.choose)draft[e.target.dataset.choose]=e.target.value;update()};
+ $('#ffReset').onclick=()=>{
+  Object.assign(draft,clean(),{sort:pref().sort});
+  form.querySelectorAll('select').forEach(el=>el.value=draft[el.dataset.choose]);
+  update();
+ };
+ countBtn.onclick=()=>{Object.assign(pref(),draft);sheet.close();renderTasks()};
+ sheet.addEventListener('close',()=>$('#filter').setAttribute('aria-expanded','false'),{once:true});
+ update();
+};
 $('#sort').onchange=e=>{pref().sort=e.target.value;renderTasks()};
-$('#filters').onchange=e=>{pref()[e.target.dataset.field]=e.target.value;renderTasks()};
 $('#query').oninput=e=>{pref().q=e.target.value;renderTasks()};
 $('#refresh').onclick=()=>readTasks();
 $('#toPool').onclick=()=>{const card=$('#poolBox');card.querySelector('details').open=true;card.scrollIntoView({behavior:reduced()?'instant':'smooth',block:'center'});card.querySelector('summary').focus({preventScroll:true})};
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b||!todos||!b.closest('#p-t,#sheet'))return;
  const d=b.dataset;
- if(d.scope){scope=d.scope;filterOpen=false;renderTasks()}
+ if(d.scope){scope=d.scope;renderTasks()}
  if(d.kind){const p=pref();p.kind=p.kind===d.kind?'all':d.kind;renderTasks()}
- if(d.drop){pref()[d.drop]='';renderTasks()}
+ if(d.drop){pref()[d.drop]=clean()[d.drop];renderTasks()}
  if(d.action==='clear')resetFilters();
  if(d.finish)save({id:d.finish,action:'todo_done'});
  if(d.undo)save({id:d.undo,action:'todo_undo'});
@@ -2018,7 +2113,7 @@ function showTransferred(id){
  const t=todos.team.find(item=>item.id===id);
  if(!t){notice('這件任務已不在團隊待辦內。');return}
  if(section!=='t')showView('t');
- scope='team';filterOpen=false;
+ scope='team';
  Object.assign(pref(),clean(),{owner:owner(t)});
  renderTasks();
  const row=$$('#tasksRows .w-name').find(b=>b.dataset.item===id);
@@ -2029,24 +2124,49 @@ function showTransferred(id){
 }
 ;
 /* ==================== 側欄：本週總覽、待認領、本週完成、案件進度、甘特圖 ==================== */
-function sidebar(){
- const active=items(),closed=completeList(),n=closed.length,total=n+active.length,pc=total?Math.round(100*n/total):0;
+// 本週完成是已完成清單的件數，待辦與需協助是當下的存量。交接不算完成。
+function weekSummary(active,closed,start,compact=false){
  const help=active.filter(t=>isHelp(t)&&!noname(t)).length;
+ const metrics=[['本週完成',closed.length,'data-viewdone'],['目前待辦',active.length,''],['需協助',help,'data-pick="help"']];
+ const totals='<div class="wk-totals">'+metrics.map(([label,count,action])=>{
+  const text='<span>'+label+(!compact&&action&&count?ico('right'):'')+'</span><b>'+count+'</b>';
+  return !compact&&action&&count?'<button type="button" '+action+'>'+text+'</button>':'<div>'+text+'</div>';
+ }).join('')+'</div>';
+ if(compact)return totals;
+ const today=localDay(),days=Array.from({length:7},(_,i)=>plusDay(start,i));
+ const counts=new Map(days.map(d=>[d,0]));
+ for(const t of closed){
+  const day=completedDay(t);
+  if(counts.has(day))counts.set(day,counts.get(day)+1);
+ }
+ const highest=Math.max(2,...counts.values());
+ const bars=days.map((day,i)=>{
+  const n=counts.get(day),future=day>today,weekday='一二三四五六日'[i];
+  const label=md(day)+' 週'+weekday+(future?' 尚未到來':' 完成 '+n+' 件');
+  return '<div role="img" aria-label="'+label+'" class="'+(future?'next':day===today?'now':'')+'">'+
+    '<span>'+(future?'':n)+'</span><i><i style="height:'+100*n/highest+'%"></i></i><small>'+(day===today?'今':weekday)+'</small></div>';
+ }).join('');
+ return totals+'<div class="wk-week" role="group" aria-label="每天完成件數">'+bars+'</div>';
+}
+$('#weekBox').addEventListener('click',e=>{
+ if(!e.target.closest('[data-viewdone]'))return;
+ const panel=$('#doneBox details');if(!panel)return;
+ panel.open=true;
+ panel.scrollIntoView({block:'center',behavior:reduced()?'instant':'smooth'});
+ panel.querySelector('summary')?.focus({preventScroll:true});
+});
+function sidebar(){
+ const start=monday(),active=items(),closed=completeList(start);
  const title=(icon,name,count='')=>'<span class="sb-head">'+ico(icon)+'<b>'+name+'</b>'+(count!==''?'<small>'+count+'</small>':'')+'</span>';
  const panel=(key,header,html,expand=false)=>{
   const el=byId(key),was=el.querySelector('details')?.open??expand;
   el.hidden=!html;el.innerHTML=html?'<details '+(was?'open':'')+'><summary>'+header+ico('down')+'</summary><div class="sb-list">'+html+'</div></details>':'';
  };
- const start=monday();
- $('#weekBox').innerHTML='<div class="sb-h">'+title('chart',scope==='team'?'團隊本週總覽':'我的本週總覽')+'<small>'+md(start)+' – '+md(plusDay(start,6))+'</small></div>'+
- '<div class="sb-sum"><div class="sb-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="'+pc+' 100"/></svg><b>'+(total?pc+'%':'—')+'</b><small>完成率</small></div><div class="sb-count">'+
- [['已完成',n],['未完成',active.length],['需協助',help]].map(([l,v],i)=>{
-  const btn=i===2&&v,tag=btn?'button':'div';
-  return '<'+tag+(btn?' data-pick="help"':'')+'><i></i>'+l+(btn?ico('right'):'')+'<b>'+v+'</b></'+tag+'>';
- }).join('')+'</div></div><button data-action="chart" class="sb-chart">查看甘特圖'+ico('right')+'</button>';
+ $('#weekBox').innerHTML='<div class="sb-h">'+title('chart',scope==='team'?teamName()+'本週總覽':'我的本週總覽')+'<small>'+md(start)+' – '+md(plusDay(start,6))+'</small></div>'+
+  weekSummary(active,closed,start)+'<button data-action="chart" class="sb-chart">查看甘特圖'+ico('right')+'</button>';
  const list=tasks=>tasks.map(t=>'<div class="sb-task"><button class="sb-name" data-item="'+esc(t.id)+'"><b>'+esc(t.title)+'</b><small>'+esc([t.group,done(t)?md(t.doneAt)+' 完成':md(t.due)].filter(Boolean).join(' · '))+'</small></button>'+taskAction(t,true)+errorBlock(t.id)+'</div>').join('');
  panel('poolBox',title('hand','部門待認領',todos.pool.length),list(todos.pool),true);
- panel('doneBox',title('circle','本週完成',n),list(closed));
+ panel('doneBox',title('circle','本週完成',closed.length),list(closed));
  const grouped=key=>{
   const val=t=>key==='group'?t.group:owner(t);
   const counts=new Map();
@@ -2069,13 +2189,16 @@ function chartDialog(){
  const finish=plusDay(plusDay(first,32).slice(0,8)+'01',-1);
  const ranges=[['本週',start,plusDay(start,6)],['雙週',start,plusDay(start,13)],['本月',first,finish]];
  const diff=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
- openSheet((scope==='mine'?'我的':teamName())+'任務進度','<div id="sb-gantt"><div class="sb-ghead"><div role="group" aria-label="圖表範圍">'+ranges.map(([label],i)=>'<button data-period="'+i+'">'+label+'</button>').join('')+'</div><b id="sb-span"></b></div><div class="sb-key"><i></i>進行中<i></i>已完成<i></i>逾期<i></i>未設期限</div><div id="sb-scroll" role="region" aria-label="甘特圖，可橫向捲動"><div id="sb-grid"></div></div></div>',true);
+ openSheet((scope==='mine'?'我的':teamName())+'任務進度','<div class="wk-mini">'+weekSummary(items(),completeList(start,today),start,true)+'</div><div id="sb-gantt"><div class="sb-ghead"><div role="group" aria-label="圖表範圍">'+ranges.map(([label],i)=>'<button data-period="'+i+'">'+label+'</button>').join('')+'</div><b id="sb-span"></b></div><div class="sb-key"><i></i>進行中<i></i>已完成<i></i>逾期<i></i>未設期限</div><div id="sb-scroll" role="region" aria-label="甘特圖，可橫向捲動"><div id="sb-grid"></div></div></div>',true);
  const grid=$('#sb-grid'),wrap=$('#sb-scroll');
  const render=i=>{
   const [,a,z]=ranges[i],len=diff(z,a)+1;
   $('#sb-span').textContent=md(a)+' – '+md(z);
   $$('#sb-gantt [data-period]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-  const track=day=>'<span class="sb-day'+(day===today?' sb-today':'')+'">'+md(day)+'<br>'+'日一二三四五六'[new Date(day).getUTCDay()]+'</span>';
+  grid.classList.toggle('fit-week',len===7);
+  wrap.setAttribute('aria-label',len===7?'本週甘特圖':'甘特圖，可橫向捲動');
+  const track=day=>'<span class="sb-day'+(day===today?' sb-today':'')+'" aria-label="'+dayLabel(day)+'">'+
+    '<span class="sb-month">'+Number(day.slice(5,7))+'/</span>'+Number(day.slice(8,10))+'<br>'+'日一二三四五六'[new Date(day).getUTCDay()]+'</span>';
   const days=Array.from({length:len},(_,j)=>plusDay(a,j));
   const all=uniq(items().concat(scope==='team'||todos.scope==='mine'?todos.recentDone:todos.recentDone.filter(t=>owners(t).includes(todos.viewerId)),completeList())).sort((a,b)=>Number(done(a))-Number(done(b))||compare(a,b,'due'));
   const groups=new Map();
